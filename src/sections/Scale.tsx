@@ -10,7 +10,7 @@ const LARGE = { name: 'Qwen3.5', note: 'Standard training', size: 397, score: 41
 const scaleFor = { size: (n: number) => Math.sqrt(n / 397), score: (n: number) => 0.92 * Math.sqrt(n / 66) }
 
 export function Scale() {
-  const [view, setView] = useState<'size' | 'score'>('size')
+  const [view, setView] = useState<'size' | 'score'>('score')
   const ref = useRef<HTMLDivElement>(null)
   const { stop } = useShow(ref, 2800, () => setView((now) => (now === 'size' ? 'score' : 'size')))
   const choose = (next: 'size' | 'score') => {

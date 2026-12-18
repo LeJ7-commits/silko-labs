@@ -17,6 +17,7 @@ export default function App() {
       <a href="#main" className="skip-link">
         Skip to content
       </a>
+      <MotionButton />
       <main id="main">
         <Hero />
         <Logos />
@@ -28,7 +29,6 @@ export default function App() {
         <Team />
       </main>
       <Close />
-      <MotionButton />
     </div>
   )
 }

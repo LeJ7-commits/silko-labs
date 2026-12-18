@@ -30,6 +30,7 @@
   --shadow-sheet: 0 2px 3px oklch(40% 0.08 70 / 0.25), 0 22px 40px -12px oklch(40% 0.08 70 / 0.5);
   --shadow-tag: 0 1px 2px oklch(30% 0.04 270 / 0.14), 0 14px 26px -12px oklch(30% 0.04 270 / 0.32);
   --shadow-held: 0 2px 3px oklch(40% 0.08 70 / 0.2), 0 44px 60px -14px oklch(40% 0.08 70 / 0.55);
+  --color-madder-deep: oklch(39% 0.135 24);
   --color-madder-light: oklch(72% 0.13 26);
   --color-madder: oklch(48% 0.165 24);
 
@@ -272,6 +273,8 @@
 }
 .sheet-grip {
   display: block;
+  width: 100%;
+  text-align: right;
   margin-bottom: 0.25rem;
   min-height: 2.75rem;
   font-family: var(--font-sans);
@@ -623,16 +626,64 @@
 }
 
 /* Founders */
+.people {
+  display: grid;
+  gap: 0.75rem;
+}
+@media (min-width: 64rem) {
+  .people {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-inline: -1.75rem;
+  }
+  .people > li {
+    display: flex;
+    flex-direction: column;
+  }
+  .people .badges {
+    margin-top: auto;
+    padding-top: 1.25rem;
+  }
+}
+@media (max-width: 63.99rem) {
+  .people {
+    margin-inline: -1rem;
+  }
+}
 .people > li {
-  padding: 1.25rem 0 1.25rem 1.5rem;
-  border-left: 6px solid color-mix(in oklab, var(--color-paper) 30%, transparent);
-  transition: border-color 300ms;
+  padding: 1.5rem 1.75rem 1.75rem;
+  border-radius: 2.25rem;
+  transition: background-color 600ms var(--ease-soft);
 }
 .people > li.is-now {
-  border-color: var(--color-saffron);
+  background: var(--color-madder-deep);
 }
-.people > li + li {
-  margin-top: 1.25rem;
+.figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.1rem;
+}
+.figures > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+.figures > div:last-child:nth-child(2) {
+  grid-column: span 2;
+}
+.figures dt {
+  font-size: 0.9375rem;
+  line-height: 1.3;
+}
+.figures dd {
+  font-size: clamp(1.9rem, 2.7vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  transition: color 600ms var(--ease-soft);
+}
+.people > .is-now dd {
+  color: var(--color-saffron);
 }
 .badges {
   display: flex;
@@ -903,7 +954,7 @@ html[data-motion='on'] {
     transition: transform 1200ms var(--ease-out);
   }
   .portrait:not([data-seen]) img {
-    transform: translateY(6rem) rotate(-6deg) scale(0.85);
+    transform: rotate(-3deg) scale(0.88);
   }
 
   .silk-still {

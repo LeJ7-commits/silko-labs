@@ -54,12 +54,24 @@ export function fold(source: string): Folded {
 
 const isLetter = (char: string | undefined) => char !== undefined && /[\p{L}']/u.test(char)
 
-/** Finds words that start with the query, whatever script or apostrophe they use. */
-export function search(source: string, query: string): Range[] {
-  const needle = fold(query.trim()).text
-  if (!needle) return []
-  const { text, at } = fold(source)
+/**
+ * People often type without the special letters: "tolov" or "тулов" for "тўлов",
+ * "хисоб" for "ҳисоб". This drops the marks and keeps the source positions.
+ * `o` is what stands in for oʻ: "o" on a Latin keyboard, "u" on a Cyrillic one.
+ */
+function loosen({ text, at }: Folded, o: 'o' | 'u'): Folded {
+  const out: Folded = { text: '', at: [] }
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === "'") continue
+    out.text += text[i] === 'o' && text[i + 1] === "'" ? o : text[i] === 'h' ? 'x' : text[i]
+    out.at.push(at[i])
+  }
+  return out
+}
+
+function find({ text, at }: Folded, needle: string): Range[] {
   const hits: Range[] = []
+  if (!needle) return hits
   for (let i = text.indexOf(needle); i !== -1; i = text.indexOf(needle, i + needle.length)) {
     if (isLetter(text[i - 1])) continue
     let end = i + needle.length
@@ -67,6 +79,19 @@ export function search(source: string, query: string): Range[] {
     hits.push({ start: at[i], end: at[end - 1] + 1 })
   }
   return hits
+}
+
+/**
+ * Finds words that start with the query, whatever script or apostrophe they use.
+ * An exact spelling wins. Only when there is none does it accept missing marks.
+ */
+export function search(source: string, query: string): Range[] {
+  const text = fold(source)
+  const needle = fold(query.trim())
+  const exact = find(text, needle.text)
+  if (exact.length) return exact
+  const latin = find(loosen(text, 'o'), loosen(needle, 'o').text)
+  return latin.length ? latin : find(loosen(text, 'u'), loosen(needle, 'u').text)
 }
 
 /** What an ordinary case-insensitive text search would find. */

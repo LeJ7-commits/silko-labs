@@ -15,11 +15,9 @@ export function Team() {
   return (
     <section id="team" className="scene-section on-dark bg-madder text-paper">
       <Hem color="madder" />
-      <div className="wrap pt-16 md:pt-28">
-        <Title className="text-display max-w-[15ch]" text="We know finance, data and Uzbek" />
-      </div>
-      <div className="wrap grid items-center gap-x-14 gap-y-8 pt-12 pb-24 md:pb-36 lg:grid-cols-12">
-        <div ref={ref} data-enter className="portrait relative self-start lg:col-span-7">
+      <div className="wrap grid items-center gap-x-14 gap-y-10 pt-16 md:pt-28 lg:grid-cols-12">
+        <Title className="text-display max-w-[11ch] lg:col-span-5" text="We know finance, data and Uzbek" />
+        <div ref={ref} data-enter className="portrait relative lg:col-span-7">
           <img
             src={`${base}founders.webp`}
             srcSet={`${base}founders-800.webp 800w, ${base}founders.webp 1400w`}
@@ -43,12 +41,25 @@ export function Team() {
             />
           ))}
         </div>
-        <ul className="people lg:col-span-5">
+      </div>
+      <div className="wrap pt-10 pb-24 md:pb-36">
+        <ul className="people">
           {FOUNDERS.map((founder, i) => (
             <li key={founder.name} className={who === i ? 'is-now' : ''} onPointerEnter={(event) => event.pointerType === 'mouse' && choose(i)}>
               <h3 className="text-title">{founder.name}</h3>
               <p className="text-lg font-bold">{founder.role}</p>
-              <p className="mt-1 max-w-[44ch]">{founder.bio}</p>
+              <dl className="figures">
+                {founder.figures.map(([value, label]) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="max-w-[46ch]">
+                {founder.bio}
+                {founder.proof && <> <a className="link whitespace-nowrap" href={founder.proof}>See the results</a></>}
+              </p>
               <ul className="badges" aria-label={`${founder.name} has worked at`}>
                 {founder.logos.map((logo) => (
                   <li key={logo.name}>

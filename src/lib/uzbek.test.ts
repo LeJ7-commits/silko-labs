@@ -30,3 +30,17 @@ test('empty and unmatched queries return nothing', () => {
   assert.deepEqual(search('matn', 'zzz'), [])
   assert.equal(exactCount('matn', ''), 0)
 })
+
+test('words typed without the special letters still match', () => {
+  for (const query of ['tolov', 'tol', 'тулов', 'толов', 'tulov']) {
+    assert.deepEqual(words('Тўлов муддати', query), ['Тўлов'], query)
+    assert.deepEqual(words('Toʻlov shartnoma', query), ['Toʻlov'], query)
+  }
+  assert.deepEqual(words('Ҳисоб рақами', 'хисоб'), ['Ҳисоб'])
+  assert.deepEqual(words('kun', 'kon'), [])
+})
+
+test('an exact spelling wins over a loose one', () => {
+  assert.deepEqual(words('ot oʻt', 'ot'), ['ot'])
+  assert.deepEqual(words('ot oʻt', "o't"), ['oʻt'])
+})
