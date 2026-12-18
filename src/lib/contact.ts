@@ -1,28 +1,17 @@
 // One place to change when silkolabs.com mailboxes exist.
+// `face` is the centre of each face in founders.webp, in percent.
 export const FOUNDERS = [
-  {
-    name: 'Kamila Askarova',
-    email: 'askarova.kamilaa@gmail.com',
-    bio: 'Native in Uzbek and Russian. Analysed datasets of more than 20 million users at Click and Beeline.',
-  },
-  {
-    name: 'Jay Le',
-    email: 'jiayangle@gmail.com',
-    bio: 'Data engineer at Viaplay Group. Ran data infrastructure for six markets at Boston Scientific.',
-  },
-  {
-    name: 'Azis Maarij Jamil',
-    email: 'maarijamil@gmail.com',
-    bio: 'Eight years in finance and fraud analytics. Led Finance Analytics at Agoda and a fraud team at Gojek.',
-  },
+  { name: 'Azis Maarij Jamil', email: 'maarijamil@gmail.com', bio: 'Eight years in finance and fraud analytics. Worked at Agoda and Gojek.', face: [24.5, 27.8] },
+  { name: 'Jay Le', email: 'jiayangle@gmail.com', bio: 'Data engineer at Viaplay Group. Worked at Boston Scientific.', face: [48.1, 39.2] },
+  { name: 'Kamila Askarova', email: 'askarova.kamilaa@gmail.com', bio: 'Speaks Uzbek and Russian. Analysed data at Click and Beeline.', face: [75.3, 44.4] },
 ] as const
 
 const SUBJECT = 'Pilot with Silko Labs'
 const BODY = `Our organisation:
 
-The documents or data involved:
+Our documents or data:
 
-The problem we would like to fix first:
+The problem:
 `
 
 export const PILOT_MAILTO = `mailto:${FOUNDERS.map((f) => f.email).join(',')}?subject=${encodeURIComponent(SUBJECT)}&body=${encodeURIComponent(BODY)}`

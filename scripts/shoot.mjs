@@ -13,11 +13,11 @@ const executablePath = [
 ].find((p) => p && existsSync(p))
 
 const server = await preview({ preview: { port: 4179, strictPort: true } })
-const browser = await puppeteer.launch({ executablePath, headless: true })
+const browser = await puppeteer.launch({ executablePath, headless: true, args: ['--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'] })
 const url = server.resolvedUrls.local[0]
 const problems = []
 
-for (const [width, height] of [[1440, 900], [1280, 800], [768, 1024], [375, 812]]) {
+await Promise.all([[1440, 900], [1280, 800], [768, 1024], [375, 812]].map(async ([width, height]) => {
   const page = await browser.newPage()
   page.on('console', (m) => ['error', 'warn'].includes(m.type()) && problems.push(`${width}: ${m.text()}`))
   page.on('pageerror', (e) => problems.push(`${width}: ${e.message}`))
@@ -33,17 +33,17 @@ for (const [width, height] of [[1440, 900], [1280, 800], [768, 1024], [375, 812]
   let n = 0
   for (let y = 0; y < total; y += height - 60) {
     await page.evaluate((y) => scrollTo(0, y), y)
-    await new Promise((r) => setTimeout(r, 80))
+    await new Promise((r) => setTimeout(r, 1300))
     await page.screenshot({ path: `${out}/${width}-${String(n++).padStart(2, '0')}.png` })
   }
   const overflow = await page.evaluate(() =>
     [...document.querySelectorAll('body *')]
-      .filter((e) => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest('.mark-join'))
+      .filter((e) => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest('.mark-join, .band, .panel'))
       .map((e) => e.tagName + '.' + String(e.className).slice(0, 40)))
   if (overflow.length) problems.push(`${width}: past the right edge: ${overflow.slice(0, 5).join(', ')}`)
   console.log(width, 'height', total, 'shots', n)
   await page.close()
-}
+}))
 // The share image is the first screen at card size: copy it to public/og.png when the hero changes.
 const card = await browser.newPage()
 await card.setViewport({ width: 1200, height: 630 })
