@@ -52,7 +52,7 @@ export function Team() {
                 {founder.figures.map(([value, label]) => (
                   <div key={label}>
                     <dt>{label}</dt>
-                    <dd>{value}</dd>
+                    <dd lang={value === 'O‘zbek' ? 'uz' : undefined}>{value}</dd>
                   </div>
                 ))}
               </dl>
