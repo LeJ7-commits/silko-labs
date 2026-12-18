@@ -55,12 +55,13 @@ export function Papers() {
   const tie = useCallback(() => {
     if (!stage.current || !svg.current) return
     const box = stage.current.getBoundingClientRect()
-    const knots = [...stage.current.querySelectorAll('mark')].map((mark) => mark.getBoundingClientRect())
+    const knots = [...stage.current.querySelectorAll('.sheet')].flatMap((sheet) => sheet.querySelector('mark')?.getBoundingClientRect() ?? [])
+    const wide = matchMedia('(min-width: 64rem)').matches
     svg.current.querySelectorAll('path').forEach((path, i) => {
       const from = knots[i]
       const to = knots[i + 1]
-      if (!from || !to) return
-      const beside = to.left > from.right
+      if (!from || !to) return path.removeAttribute('d')
+      const beside = wide
       const x1 = (beside ? from.left + from.width / 2 : from.left) - box.left
       const y1 = (beside ? from.top : from.top + from.height / 2) - box.top
       const x2 = (beside ? to.left + to.width / 2 : to.left) - box.left
@@ -120,7 +121,7 @@ export function Papers() {
   return (
     <section id="search" className="scene-section bg-saffron">
       <Hem color="saffron" />
-      <div className="wrap py-16 md:py-24">
+      <div className="wrap py-16 lg:py-24">
         <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
           <Title className="text-display max-w-[10ch]" text="Find one word in two scripts" />
           <div className="flex flex-wrap gap-3" role="group" aria-label="Select a word">
@@ -136,9 +137,9 @@ export function Papers() {
           </div>
         </div>
 
-        <div ref={stage} data-enter className="papers relative mt-12 grid gap-10 md:mt-20 md:grid-cols-3 md:gap-14">
+        <div ref={stage} data-enter className="papers relative mt-12 grid gap-10 lg:mt-20 lg:grid-cols-3 lg:gap-14">
           {PAPERS.map((paper, i) => (
-            <div key={paper.name} className={i === 1 ? 'md:mt-20' : i === 2 ? 'md:-mt-4' : ''} style={{ translate: `${moved[i].x}px ${moved[i].y}px`, zIndex: held === i ? 3 : 1 }}>
+            <div key={paper.name} className={i === 1 ? 'lg:mt-20' : i === 2 ? 'lg:-mt-4' : ''} style={{ translate: `${moved[i].x}px ${moved[i].y}px`, zIndex: held === i ? 3 : 1 }}>
               <div className="sheet-sway" style={{ '--i': i } as CSSProperties}>
               <article
                 className={`sheet ${held === i ? 'is-held' : ''}`}
@@ -161,12 +162,12 @@ export function Papers() {
           </svg>
         </div>
 
-        <div className="mt-14 flex flex-wrap items-baseline justify-between gap-x-10 gap-y-3 md:mt-24">
+        <div className="mt-14 flex flex-wrap items-baseline justify-between gap-x-10 gap-y-3 lg:mt-24">
           <p role={playing ? undefined : 'status'} className="text-title font-bold">
             {!query.trim() ? 'Type a word.' : found ? `We find ${found}. A standard search finds ${exact}.` : 'These samples do not have that word.'}
           </p>
-          <p className="hidden md:block">Move the papers. They are samples.</p>
-          <p className="md:hidden">These papers are samples.</p>
+          <p className="hidden lg:block">Move the papers. They are samples.</p>
+          <p className="lg:hidden">These papers are samples.</p>
         </div>
       </div>
     </section>

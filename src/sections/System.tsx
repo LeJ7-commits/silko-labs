@@ -27,8 +27,8 @@ const OUTPUTS = [
 const box = (x: number, y: number, w: number, h: number): Box => ({ x, y, w, h })
 
 const WIDE: Plan = {
-  size: [1280, 640],
-  wall: box(8, 30, 1264, 600),
+  size: [1280, 588],
+  wall: box(8, 30, 1264, 548),
   inputs: [80, 180, 280, 380].map((y) => box(48, y, 196, 78)),
   clean: box(384, 156, 216, 226),
   model: box(728, 164, 210, 210),
@@ -38,9 +38,9 @@ const WIDE: Plan = {
     in: [119, 219, 319, 419].map((y, i) => `M244 ${y}C324 ${y} 304 ${224 + i * 30} 384 ${224 + i * 30}`),
     mid: [236, 269, 302].map((y) => `M600 ${y}H728`),
     out: [132, 270, 408].map((y, i) => `M938 ${236 + i * 33}C994 ${236 + i * 33} 976 ${y} 1032 ${y}`),
-    back: 'M1136 456V500Q1136 524 1112 524H857Q833 524 833 500V374',
+    back: 'M1136 456V484Q1136 508 1112 508H857Q833 508 833 484V374',
   },
-  note: [984, 572],
+  note: [984, 546],
   font: 25,
 }
 
@@ -75,7 +75,7 @@ function Diagram({ plan, tall = false, className }: { plan: Plan; tall?: boolean
   const { size: [w, h], wall, inputs, clean, model, outputs, pipes, modelLabel, note, font } = plan
   const place = { left: `${(model.x / w) * 100}%`, top: `${(model.y / h) * 100}%`, width: `${(model.w / w) * 100}%` }
   return (
-    <div className={`system relative ${className}`} aria-hidden="true">
+    <div className={`system relative ${className}`} data-live aria-hidden="true">
       <svg viewBox={`0 0 ${w} ${h}`} className="block w-full overflow-visible">
         <rect className="wall" {...{ x: wall.x, y: wall.y, width: wall.w, height: wall.h }} rx={18} />
         <rect x={wall.x + 26} y={wall.y - 22} width={font * 8.1} height={44} rx={22} fill="var(--color-saffron)" />
@@ -122,6 +122,7 @@ function Diagram({ plan, tall = false, className }: { plan: Plan; tall?: boolean
             <text x={94} fill="var(--color-hit)">to‘lov</text>
             <path d="M70-7H84M79-12L84-7 79-2" fill="none" stroke="var(--color-hit)" strokeWidth={2} />
             <text y={clean.h * 0.28}>Alisher</text>
+            <text x={94} y={clean.h * 0.28} fontFamily="var(--font-sans)" fontSize={19} fontWeight={600} fill="var(--color-hit)">hidden</text>
             <rect className="mask" x={-4} y={clean.h * 0.28 - 22} width={84} height={29} fill="var(--color-hit)" />
           </g>
         </g>
@@ -135,7 +136,7 @@ function Diagram({ plan, tall = false, className }: { plan: Plan; tall?: boolean
             <text x={b.x + (tall ? 106 : 20)} y={b.y + b.h / 2 + (tall ? font * 0.3 : 24)} fontSize={tall ? 16 : 20} fontWeight={600} fill="var(--color-ink)">{OUTPUTS[i][1]}</text>
           </g>
         ))}
-        {!tall && <text x={note[0]} y={note[1]} textAnchor="middle" fontSize={21} fontWeight={600} fill="var(--color-paper)">Your team corrects it</text>}
+        {!tall && <text x={note[0]} y={note[1]} textAnchor="middle" fontSize={24} fontWeight={700} fill="var(--color-paper)">Your team corrects it</text>}
       </svg>
       <div className="absolute aspect-square" style={place}>
         <Silk cover className="absolute inset-[1%] size-[98%]" />
@@ -153,7 +154,7 @@ export function System() {
       <div className="wrap pt-16 pb-24 md:pt-28 md:pb-36">
         <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-4">
           <Title className="text-display max-w-[12ch]" text="Then AI reads every document" />
-          <p className="max-w-[26ch] text-lg font-semibold">Your documents stay on your servers.</p>
+          <p className="max-w-[26ch] text-title font-semibold">Your documents stay on your servers.</p>
         </div>
         <p className="sr-only">
           Contracts, letters, scans and records go in. The system cleans them and hides names. A small model reads them. Your team gets answers with their source, alerts and a priority list. Your team corrects the results, and the corrections go back to the model.

@@ -9,7 +9,7 @@ Silko Labs is a new data and AI consultancy for finance, starting in Uzbekistan.
 ## Copy rules
 
 - Never imply the benchmark models are ours. Every outside number links to its source.
-- No invented clients, quotes, results or logos. Past employers appear as text only.
+- No invented clients, quotes or results. Employer logos always sit under a line that says the founders have worked there.
 - Demos on the page compute their results in the browser. Sample documents are labelled as samples.
 - ASD-STE100 style: short sentences, active voice, simple present, one word for one meaning.
 - About 250 words on the page. Show the idea, then add a sentence only if the picture needs it.

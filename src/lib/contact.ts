@@ -39,12 +39,9 @@ export const FOUNDERS = [
   },
 ] as const
 
-const SUBJECT = 'Pilot with Silko Labs'
-const BODY = `Our organisation:
-
-Our documents or data:
-
-The problem:
-`
-
-export const PILOT_MAILTO = `mailto:${FOUNDERS.map((f) => f.email).join(',')}?subject=${encodeURIComponent(SUBJECT)}&body=${encodeURIComponent(BODY)}`
+/** An email to all three founders. The subject names the pilot when there is one. */
+export function pilotMail(pilot?: string) {
+  const subject = pilot ? `${pilot}: pilot with Silko Labs` : 'Pilot with Silko Labs'
+  const body = 'Our organisation:\n\nOur documents or data:\n\nThe problem:\n'
+  return `mailto:${FOUNDERS.map((f) => f.email).join(',')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+}

@@ -36,11 +36,9 @@ export function Scale() {
               <div className="orb-box">
                 <div className={`orb ${model === SMALL ? 'orb-ikat' : 'bg-ink'}`} style={{ scale: String(scaleFor[view](model[view])) }} />
               </div>
-              <p className="mt-4 text-display font-bold tabular-nums" key={`${model.name}-${view}`}>
-                <span className="pop inline-block">{model[view]}{view === 'size' ? '' : '%'}</span>
-              </p>
-              <p className="mb-3 font-semibold">{view === 'size' ? 'billion parameters' : 'correct answers'}</p>
-              <p className="text-title font-bold">{model.name}</p>
+              <p className={`fact mt-4 ${view === 'size' ? 'is-big' : ''}`}><b>{model.size}</b> billion parameters</p>
+              <p className={`fact ${view === 'score' ? 'is-big' : ''}`}><b>{model.score}%</b> correct answers</p>
+              <p className="mt-3 text-title font-bold">{model.name}</p>
               <p className="text-ink-2">{model.note}</p>
             </div>
           ))}

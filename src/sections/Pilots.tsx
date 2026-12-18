@@ -1,14 +1,15 @@
 import { useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { pilotMail } from '../lib/contact.ts'
 import { useShow } from '../lib/motion.ts'
 import { Hem, Title } from '../Moving.tsx'
 
-// 40 cases in mixed order. A higher number is more urgent.
-const CASES = Array.from({ length: 40 }, (_, i) => (i * 17 + 5) % 40)
-const URGENT = 5
+// Six cases in the order they arrived. A higher number is more urgent.
+const CASES = [34, 88, 21, 62, 97, 48]
+const URGENT = 80
 
 function Checker() {
   return (
-    <svg viewBox="0 0 300 220" className="pilot-art checker">
+    <svg viewBox="0 0 300 220" className="pilot-art checker" aria-hidden="true">
       <rect x="60" y="8" width="180" height="204" rx="4" fill="var(--color-sheet)" />
       {[40, 70, 100, 130].map((y, i) => (
         <g key={y} style={{ '--i': i } as CSSProperties}>
@@ -25,14 +26,18 @@ function Checker() {
 }
 
 function Triage() {
+  const order = [...CASES].sort((a, b) => b - a)
   return (
-    <svg viewBox="0 0 300 220" className="pilot-art triage">
-      {CASES.map((rank, i) => {
-        const place = (n: number) => ({ x: 24 + (n % 8) * 36, y: 24 + Math.floor(n / 8) * 42 })
-        const from = place(i)
-        const to = place(39 - rank)
-        const style = { '--x0': `${from.x}px`, '--y0': `${from.y}px`, '--x1': `${to.x}px`, '--y1': `${to.y}px`, '--i': i } as CSSProperties
-        return <circle key={i} r={rank >= 40 - URGENT ? 16 : 12} style={style} fill={rank >= 40 - URGENT ? 'var(--color-saffron)' : 'var(--color-field-text)'} opacity={rank >= 40 - URGENT ? 1 : 0.35} />
+    <svg viewBox="0 0 300 220" className="pilot-art triage" aria-hidden="true">
+      {CASES.map((risk, i) => {
+        const urgent = risk > URGENT
+        return (
+          <g key={risk} style={{ '--y0': `${i * 37}px`, '--y1': `${order.indexOf(risk) * 37}px`, '--i': i } as CSSProperties}>
+            <rect width="300" height="31" rx="4" fill="var(--color-ink-2)" />
+            <rect width={risk * 3} height="31" rx="4" fill={urgent ? 'var(--color-saffron)' : 'var(--color-muted)'} />
+            <text x="12" y="21" fontSize="15" fontWeight="700" fill={urgent ? 'var(--color-ink)' : 'var(--color-paper)'}>{urgent ? 'Urgent' : 'Can wait'}</text>
+          </g>
+        )
       })}
     </svg>
   )
@@ -41,7 +46,7 @@ function Triage() {
 function Tracker() {
   const rows = [22, 66, 110, 154, 198]
   return (
-    <svg viewBox="0 0 300 220" className="pilot-art tracker">
+    <svg viewBox="0 0 300 220" className="pilot-art tracker" aria-hidden="true">
       {rows.map((y, i) => (
         <g key={y} className={i % 2 ? '' : 'is-changed'} style={{ '--i': i } as CSSProperties}>
           <path d={`M78 110C150 110 130 ${y} 206 ${y}`} pathLength={1} />
@@ -61,7 +66,7 @@ const PILOTS: { name: string; text: ReactNode; art: ReactNode; tone: string }[] 
     text: (
       <>
         It puts urgent cases first. Fraud cost people in Uzbekistan{' '}
-        <a className="link" href="https://www.uzdaily.uz/en/fraud-losses-in-uzbekistan-reach-2783bn-soums-in-2026/">278 billion soums</a> from January to September 2026.
+        <a className="link whitespace-nowrap" href="https://www.uzdaily.uz/en/fraud-losses-in-uzbekistan-reach-2783bn-soums-in-2026/">278 billion soums</a> from January to September 2026.
       </>
     ),
     art: <Triage />,
@@ -91,9 +96,10 @@ export function Pilots() {
             <article key={pilot.name} className={`panel ${pilot.tone} ${open === i ? 'is-open' : ''}`} onPointerEnter={(event) => event.pointerType === 'mouse' && choose(i)}>
               <div className="panel-art" aria-hidden="true">{pilot.art}</div>
               <h3>
-                <button type="button" aria-expanded={open === i} onClick={() => choose(i)} className="text-section text-left">{pilot.name}</button>
+                <button type="button" aria-expanded={open === i} onClick={() => choose(i)} className="text-left">{pilot.name}</button>
               </h3>
               <div className="panel-text">{pilot.text}</div>
+              <a className="btn" href={pilotMail(pilot.name)} aria-label={`Email us about ${pilot.name}`}>Email us</a>
             </article>
           ))}
         </div>

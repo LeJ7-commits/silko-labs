@@ -1,5 +1,9 @@
 /* Hallmark · v2.0.0 · theme: custom · brand: Silko Labs (from the company deck) · idea: "a thread of ikat silk ties every Uzbek word together" · job: enquire about a pilot · posture: full palette from dyed silk (teal, saffron, madder, ink, paper) · nav: mark, pill with links and motion switch · footer: three addresses · hero: live ikat silk */
 /* Hallmark · pre-emit critique: P5 H4 E4 S5 R3 V5 · weakest: R, the client asked for more spectacle; one idea per scene keeps it readable */
+/* Hallmark · waive 26b · no form control on the page can be disabled and nothing uses aria-disabled · every control always works, so a disabled look would never appear */
+/* Hallmark · waive 44c · hero: Poster, the live silk canvas fills the whole first screen behind the text · the silk ribbon is the hero visual and the linter only measures the text block */
+/* Hallmark · waive 79 · hero: Poster, anchored text over a full-bleed silk canvas · the space under the button is moving silk, so no part of the first screen is empty */
+/* Hallmark · waive 80 · every SVG is a labelled diagram of the pilot or the system · the client asked for flowing architecture diagrams that explain the product at first sight */
 @import 'tailwindcss';
 @import '@fontsource-variable/manrope';
 @import '@fontsource/pt-serif/400.css';
@@ -23,6 +27,9 @@
   --color-teal-bright: oklch(61.5% 0.102 214);
   --color-hit: oklch(87% 0.072 208);
   --color-saffron: oklch(80% 0.148 76);
+  --shadow-sheet: 0 2px 3px oklch(40% 0.08 70 / 0.25), 0 22px 40px -12px oklch(40% 0.08 70 / 0.5);
+  --shadow-tag: 0 1px 2px oklch(30% 0.04 270 / 0.14), 0 14px 26px -12px oklch(30% 0.04 270 / 0.32);
+  --shadow-held: 0 2px 3px oklch(40% 0.08 70 / 0.2), 0 44px 60px -14px oklch(40% 0.08 70 / 0.55);
   --color-madder-light: oklch(72% 0.13 26);
   --color-madder: oklch(48% 0.165 24);
 
@@ -112,7 +119,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 3.5rem;
+    min-height: 3.25rem;
     padding: 0 2rem;
     font-size: 1.125rem;
     border-radius: 999px;
@@ -208,7 +215,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: 3.5rem;
+  min-height: 3.25rem;
   padding: 0 1.4rem;
   border: 2px solid var(--color-ink);
   border-radius: 999px;
@@ -226,6 +233,7 @@
   transform: translateY(1px);
 }
 .chip input {
+  height: 2.75rem;
   width: 8.5rem;
   outline: none;
 }
@@ -242,12 +250,12 @@
   outline-color: var(--color-ink);
 }
 .sheet {
-  padding: 1.5rem 1.75rem 2.75rem;
+  padding: 0.75rem 1.75rem 2.5rem;
   background: var(--color-sheet);
   font-family: var(--font-doc);
   font-size: clamp(1.35rem, 1rem + 1vw, 1.85rem);
   line-height: 1.5;
-  box-shadow: 0 2px 3px oklch(40% 0.08 70 / 0.25), 0 22px 40px -12px oklch(40% 0.08 70 / 0.5);
+  box-shadow: var(--shadow-sheet);
   transition: scale 300ms var(--ease-out), box-shadow 300ms var(--ease-out);
 }
 @media (hover: hover) {
@@ -259,12 +267,12 @@
 .sheet.is-held {
   cursor: grabbing;
   scale: 1.04;
-  box-shadow: 0 2px 3px oklch(40% 0.08 70 / 0.2), 0 44px 60px -14px oklch(40% 0.08 70 / 0.55);
+  box-shadow: var(--shadow-held);
 }
 .sheet-grip {
   display: block;
-  margin-bottom: 0.75rem;
-  min-height: 1.75rem;
+  margin-bottom: 0.25rem;
+  min-height: 2.75rem;
   font-family: var(--font-sans);
   font-size: 1rem;
   font-weight: 700;
@@ -290,7 +298,7 @@
 /* Model sizes */
 .switch {
   display: inline-flex;
-  padding: 5px;
+  padding: 4px;
   border-radius: 999px;
   background: var(--color-ink);
   color: var(--color-paper);
@@ -326,39 +334,93 @@
   background: repeating-radial-gradient(circle, var(--color-saffron) 0 9%, var(--color-madder) 9% 17%, var(--color-paper) 17% 20%, var(--color-ink) 20% 25%, var(--color-teal-bright) 25% 36%);
 }
 
-/* Employer logos */
-.logo-belt {
-  display: flex;
-  width: max-content;
+.skip-link {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 50;
+  padding: 0.75rem 1rem;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-weight: 700;
+  transform: translateY(-200%);
 }
-.logo-row {
-  display: flex;
-  flex: none;
-  gap: 1rem;
-  padding-right: 1rem;
+.skip-link:focus {
+  transform: none;
 }
-.logo-row li,
+
+/* Employer logos: tags that hang from a thread */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: 100%;
+  max-width: 92rem;
+  margin: 2.5rem auto 0;
+  row-gap: 1.5rem;
+}
+.tags li {
+  flex: 0 0 50%;
+  display: grid;
+  justify-items: center;
+  border-top: 3px solid var(--color-madder);
+}
+.tag {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 88%;
+  height: 6.5rem;
+  margin-top: 1.75rem;
+  padding-inline: 1rem;
+  border-radius: 10px;
+  background: var(--color-sheet);
+  box-shadow: var(--shadow-tag);
+  transform-origin: 50% -1.75rem;
+}
+.tag::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: 3px;
+  height: 1.75rem;
+  background: var(--color-madder);
+}
+.tag img,
+.badges img {
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+.tag img {
+  max-width: 100%;
+}
+@media (min-width: 48rem) {
+  .tags li {
+    flex-basis: 25%;
+  }
+}
+@media (min-width: 64rem) {
+  .tags {
+    flex-wrap: nowrap;
+  }
+  .tags li {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .tags li:nth-child(even) .tag {
+    margin-top: 3.5rem;
+    transform-origin: 50% -3.5rem;
+  }
+  .tags li:nth-child(even) .tag::before {
+    height: 3.5rem;
+  }
+}
 .badges li {
   display: grid;
   place-items: center;
   border-radius: 10px;
-  background: white;
-}
-.logo-row li {
-  width: 14.5rem;
-  height: 7rem;
-}
-html:not([data-motion='on']) .logo-belt {
-  width: auto;
-  padding-inline: 1.25rem;
-}
-html:not([data-motion='on']) .logo-row {
-  flex: 1;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-html:not([data-motion='on']) .logo-row[aria-hidden] {
-  display: none;
+  background: var(--color-sheet);
 }
 
 /* The loom: tangled threads in, straight threads out */
@@ -383,10 +445,10 @@ html:not([data-motion='on']) .logo-row[aria-hidden] {
   font-family: var(--font-doc);
 }
 .chip-raw {
-  offset-distance: calc(38% + var(--n) * 100%);
+  offset-distance: calc(26% + var(--n) * 42% + var(--i) * 2%);
 }
 .chip-clean {
-  offset-distance: calc(48% + var(--n) * 100%);
+  offset-distance: calc(26% + var(--n) * 42% + var(--i) * 2%);
 }
 .chip-raw rect {
   fill: var(--color-ink-2);
@@ -422,6 +484,24 @@ html:not([data-motion='on']) .logo-row[aria-hidden] {
   offset-distance: calc(var(--at) * 100%);
 }
 
+.fact {
+  font-weight: 600;
+  color: var(--color-ink-2);
+}
+.fact b {
+  font-size: var(--text-title);
+  font-variant-numeric: tabular-nums;
+}
+.fact.is-big {
+  color: var(--color-ink);
+}
+.fact.is-big b {
+  display: block;
+  font-size: var(--text-display);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+
 /* Pilot panels */
 .panels {
   display: grid;
@@ -450,6 +530,16 @@ html:not([data-motion='on']) .logo-row[aria-hidden] {
 .panel h3 {
   margin-top: 1.5rem;
 }
+.panel h3 button {
+  font-size: clamp(1.6rem, 7.4vw, 2.5rem);
+  letter-spacing: -0.028em;
+  line-height: 1.15;
+  min-height: 2.75rem;
+}
+.panel .btn {
+  align-self: flex-start;
+  margin-top: 1.25rem;
+}
 .panel-text {
   margin-top: 0.75rem;
   max-width: 44ch;
@@ -457,15 +547,18 @@ html:not([data-motion='on']) .logo-row[aria-hidden] {
 }
 @media (min-width: 64rem) {
   .panels {
-    height: 38rem;
-    grid-template-columns: 2.1fr 1fr 1fr;
-    transition: grid-template-columns 700ms var(--ease-out);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
   }
-  .panels[data-open='1'] {
-    grid-template-columns: 1fr 2.1fr 1fr;
+  .pilot-art {
+    transform: scale(0.82);
+    transition: transform 700ms var(--ease-out);
   }
-  .panels[data-open='2'] {
-    grid-template-columns: 1fr 1fr 2.1fr;
+  .is-open .pilot-art {
+    transform: none;
+  }
+  .panel.is-open {
+    translate: 0 -1rem;
   }
   .panel:not(.is-open) {
     cursor: pointer;
@@ -474,7 +567,10 @@ html:not([data-motion='on']) .logo-row[aria-hidden] {
     font-size: clamp(1.9rem, 2.6vw, 2.6rem);
   }
   .panel-text {
-    min-height: 11.5rem;
+    min-height: 7.5rem;
+  }
+  .panel-art {
+    min-height: 18rem;
   }
 }
 .tick {
@@ -483,9 +579,14 @@ html:not([data-motion='on']) .logo-row[aria-hidden] {
   stroke-width: 4;
   stroke-dasharray: 1;
 }
-.triage circle {
-  transform: translate(var(--x1), var(--y1));
-  transition: transform 900ms var(--ease-out) calc(var(--i) * 14ms);
+.triage g {
+  transform: translateY(var(--y1));
+  transition: transform 900ms var(--ease-out) calc(var(--i) * 70ms);
+}
+@media (min-width: 64rem) {
+  .panel:not(.is-open) .triage g {
+    transform: translateY(var(--y0));
+  }
 }
 .tracker path {
   fill: none;
@@ -503,11 +604,6 @@ html:not([data-motion='on']) .logo-row[aria-hidden] {
 }
 .tracker .is-changed rect {
   fill: var(--color-madder);
-}
-@media (min-width: 64rem) {
-  .panel:not(.is-open) .triage circle {
-    transform: translate(var(--x0), var(--y0));
-  }
 }
 
 /* Founders */
@@ -529,12 +625,12 @@ html:not([data-motion='on']) .logo-row[aria-hidden] {
   margin-top: 0.9rem;
 }
 .badges li {
-  width: 8.2rem;
-  height: 3.9rem;
+  width: 6.8rem;
+  height: 3.5rem;
 }
 .badges img {
-  max-width: 72%;
-  max-height: 2.5rem;
+  max-width: 78%;
+  max-height: 2.2rem;
   width: auto;
   object-fit: contain;
 }
@@ -582,6 +678,16 @@ html[data-motion='on'] {
     animation: alarm 500ms var(--ease-out) calc(var(--i) * 120ms + 500ms) backwards;
   }
 }
+[data-rest] *,
+[data-rest]::before {
+  animation-play-state: paused !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion='on']) * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
 html[data-motion='off'] *,
 html[data-motion='off'] *::before,
 html[data-motion='off'] *::after {
@@ -610,12 +716,6 @@ html[data-motion='off'] *::after {
     fill: var(--color-sheet);
   }
 }
-@keyframes slide {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
 /* Cloth edges and section order */
 .scene-section {
   position: relative;
@@ -666,6 +766,31 @@ html[data-motion='off'] *::after {
   background: var(--color-ink);
   color: var(--color-paper);
 }
+/* On phones it sits in the header, so it never covers text. */
+@media (max-width: 47.99rem) {
+  .motion-button {
+    position: absolute;
+    top: 1rem;
+    right: 1.25rem;
+    bottom: auto;
+  }
+  header.wrap {
+    padding-right: 5rem;
+    column-gap: 0.5rem;
+  }
+}
+@media (max-width: 22.5rem) {
+  header.wrap {
+    font-size: 0.95rem;
+  }
+  header.wrap > a {
+    gap: 0.5rem;
+    font-size: 1.05rem;
+  }
+  header.wrap nav {
+    padding-inline: 0;
+  }
+}
 .motion-button:hover {
   background: var(--color-saffron);
   color: var(--color-ink);
@@ -673,13 +798,6 @@ html[data-motion='off'] *::after {
 html[data-motion='on'] {
   .hem {
     animation: wave 9s linear infinite;
-  }
-  .band-track {
-    animation: slide 38s linear infinite;
-  }
-  .band-track.is-back {
-    animation-direction: reverse;
-    animation-duration: 52s;
   }
   .word > span {
     transition: transform 900ms var(--ease-out) calc(var(--i) * 90ms);
@@ -715,8 +833,14 @@ html[data-motion='on'] {
     animation: breathe 1.6s ease-in-out infinite alternate;
   }
 
-  .logo-belt {
-    animation: slide 32s linear infinite;
+  .tag {
+    animation: hang 3.6s ease-in-out calc(var(--i) * -0.55s) infinite alternate;
+  }
+  .tags li {
+    transition: transform 1100ms var(--ease-out) calc(var(--i) * 80ms);
+  }
+  .tags:not([data-seen]) li {
+    transform: translateY(-5rem);
   }
   .chip-raw {
     animation: ride 9s linear calc((var(--i) * -1.9s) - (var(--n) * 4.5s)) infinite;
@@ -745,7 +869,7 @@ html[data-motion='on'] {
   }
 
   .panel {
-    transition: transform 900ms var(--ease-out);
+    transition: transform 900ms var(--ease-out), translate 600ms var(--ease-out);
   }
   .panel:nth-child(2) {
     transition-delay: 120ms;
@@ -759,22 +883,14 @@ html[data-motion='on'] {
   .is-open .missing rect {
     animation: march 900ms linear infinite;
   }
-  .is-open .triage circle:is([r='16']) {
-    animation: pulse 900ms ease-in-out infinite alternate;
-  }
-
   .face[aria-pressed='true'] {
     animation: ring 1.5s ease-in-out infinite alternate;
   }
   .portrait img {
-    transition: transform 1200ms var(--ease-out), opacity 500ms;
+    transition: transform 1200ms var(--ease-out);
   }
   .portrait:not([data-seen]) img {
-    opacity: 0;
     transform: translateY(6rem) rotate(-6deg) scale(0.85);
-  }
-  .portrait:not([data-seen]) .face {
-    opacity: 0;
   }
 
   .silk-still {
@@ -868,5 +984,13 @@ html[data-motion='on'] {
   }
   20% {
     transform: scale(1.035);
+  }
+}
+@keyframes hang {
+  from {
+    transform: rotate(-3.2deg);
+  }
+  to {
+    transform: rotate(3.2deg);
   }
 }

@@ -38,7 +38,7 @@ await Promise.all([[1440, 900], [1280, 800], [768, 1024], [375, 812]].map(async 
   }
   const overflow = await page.evaluate(() =>
     [...document.querySelectorAll('body *')]
-      .filter((e) => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest('.mark-join, .band, .panel'))
+      .filter((e) => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest('.mark-join, .hem, .loom'))
       .map((e) => e.tagName + '.' + String(e.className).slice(0, 40)))
   if (overflow.length) problems.push(`${width}: past the right edge: ${overflow.slice(0, 5).join(', ')}`)
   console.log(width, 'height', total, 'shots', n)

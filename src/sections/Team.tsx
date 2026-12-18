@@ -19,11 +19,11 @@ export function Team() {
         <Title className="text-display max-w-[15ch]" text="We know finance, data and Uzbek" />
       </div>
       <div className="wrap grid items-center gap-x-14 gap-y-8 pt-12 pb-24 md:pb-36 lg:grid-cols-12">
-        <div ref={ref} data-enter className="portrait relative lg:col-span-6">
+        <div ref={ref} data-enter className="portrait relative self-start lg:col-span-7">
           <img
             src={`${base}founders.webp`}
             srcSet={`${base}founders-800.webp 800w, ${base}founders.webp 1400w`}
-            sizes="(min-width: 64rem) 40rem, 100vw"
+            sizes="(min-width: 64rem) 46rem, 100vw"
             width={1400}
             height={1062}
             loading="lazy"
@@ -43,7 +43,7 @@ export function Team() {
             />
           ))}
         </div>
-        <ul className="people lg:col-span-6">
+        <ul className="people lg:col-span-5">
           {FOUNDERS.map((founder, i) => (
             <li key={founder.name} className={who === i ? 'is-now' : ''} onPointerEnter={(event) => event.pointerType === 'mouse' && choose(i)}>
               <h3 className="text-title">{founder.name}</h3>

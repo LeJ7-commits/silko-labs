@@ -19,6 +19,8 @@ const SMALL: Size = { w: 390, h: 420, chip: 92, tall: 34, font: 15.5, loom: 46 }
 function Threads({ w, h, chip, tall, font, loom, className }: Size & { className: string }) {
   const mid = w / 2
   const row = (i: number) => (h / 6) * (i + 0.5)
+  // Keeps every word inside the frame.
+  const inside = (y: number) => Math.max(tall * 0.7, Math.min(h - tall * 0.7, y))
   const label = (text: string) => (
     <>
       <rect x={-chip / 2} y={-tall / 2} width={chip} height={tall} rx={4} />
@@ -26,12 +28,12 @@ function Threads({ w, h, chip, tall, font, loom, className }: Size & { className
     </>
   )
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} className={`loom ${className}`} aria-hidden="true">
+    <svg viewBox={`0 0 ${w} ${h}`} className={`loom ${className}`} data-live aria-hidden="true">
       {THREADS.map(({ raw, clean, lane }, i) => {
         const from = row(i)
         const to = row(lane)
-        const swing = (i % 2 ? -1 : 1) * h * 0.42
-        const into = `M${-chip} ${from}C${mid * 0.25} ${from + swing} ${mid * 0.4} ${to - swing * 1.3} ${mid * 0.62} ${h / 2 + (to - h / 2) * 0.5}S${mid * 0.85} ${to} ${mid} ${to}`
+        const swing = (i < 3 ? 1 : -1) * h * 0.2
+        const into = `M${-chip} ${from}C${mid * 0.25} ${inside(from + swing)} ${mid * 0.45} ${inside(to - swing)} ${mid * 0.66} ${inside(to - swing * 0.4)}S${mid * 0.88} ${to} ${mid} ${to}`
         const out = `M${mid} ${to}H${w + chip}`
         const color = COLORS[Math.floor(lane / 2)]
         return (

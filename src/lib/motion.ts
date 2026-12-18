@@ -20,10 +20,10 @@ export function setMotion(on: boolean) {
 }
 
 /**
- * Plays a section by itself while it is on screen. `stop` ends the show for
- * good: call it when the visitor takes over.
+ * Plays a section by itself while it is on screen. It waits while the visitor
+ * points at it or tabs into it. `stop` ends it for good.
  */
-export function useShow(ref: RefObject<Element | null>, every: number, next: () => void) {
+export function useShow(ref: RefObject<Element | null>, every: number, next: () => void, waits = true) {
   const moving = useMotion()
   const [playing, setPlaying] = useState(true)
   const latest = useRef(next)
@@ -32,21 +32,25 @@ export function useShow(ref: RefObject<Element | null>, every: number, next: () 
   })
 
   useEffect(() => {
-    if (!moving || !playing || !ref.current) return
+    const el = ref.current
+    if (!moving || !playing || !el) return
     let timer = 0
+    const step = () => {
+      if (!waits || !el.matches(':hover, :focus-within')) latest.current()
+    }
     const seen = new IntersectionObserver(
       ([entry]) => {
         clearInterval(timer)
-        if (entry.isIntersecting) timer = window.setInterval(() => latest.current(), every)
+        if (entry.isIntersecting) timer = window.setInterval(step, every)
       },
       { threshold: 0.35 },
     )
-    seen.observe(ref.current)
+    seen.observe(el)
     return () => {
       seen.disconnect()
       clearInterval(timer)
     }
-  }, [moving, playing, every, ref])
+  }, [moving, playing, every, ref, waits])
 
   const stop = useCallback(() => setPlaying(false), [])
   return { playing: playing && moving, stop }
@@ -66,6 +70,28 @@ export function useEntrances() {
       { threshold: 0.2 },
     )
     document.querySelectorAll('[data-enter]').forEach((el) => seen.observe(el))
-    return () => seen.disconnect()
+    // Diagrams rest while nobody can see them.
+    const live = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) target.toggleAttribute('data-rest', !isIntersecting)
+    })
+    // Pointing at a diagram makes everything in it flow faster.
+    const speed = (event: Event) => {
+      const rate = event.type === 'pointerenter' ? 2.5 : 1
+      for (const animation of (event.currentTarget as Element).getAnimations({ subtree: true })) animation.updatePlaybackRate(rate)
+    }
+    const diagrams = [...document.querySelectorAll('[data-live]')]
+    for (const el of diagrams) {
+      live.observe(el)
+      el.addEventListener('pointerenter', speed)
+      el.addEventListener('pointerleave', speed)
+    }
+    return () => {
+      for (const el of diagrams) {
+        el.removeEventListener('pointerenter', speed)
+        el.removeEventListener('pointerleave', speed)
+      }
+      seen.disconnect()
+      live.disconnect()
+    }
   }, [])
 }
