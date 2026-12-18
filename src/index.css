@@ -1,0 +1,223 @@
+/* Hallmark · v2.0.0 · theme: custom · brand: Silko Labs (from the company deck) · idea: "one word, many spellings, one answer" · job: enquire about a pilot · posture: committed teal field · nav: mark, three links, one action · footer: sources as a list · hero: live search across three documents */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: H, the demo competed with the headline; the headline took its own row */
+@import 'tailwindcss';
+@import '@fontsource-variable/manrope';
+@import '@fontsource/pt-serif/400.css';
+
+@theme {
+  --font-sans: 'Manrope Variable', 'PT Sans', system-ui, sans-serif;
+  /* Manrope has no ғ, қ or ҳ, so document text is always set in PT Serif. */
+  --font-doc: 'PT Serif', Georgia, serif;
+
+  --color-ink: oklch(21.5% 0.038 270);
+  --color-ink-2: oklch(38% 0.02 258);
+  --color-muted: oklch(49% 0.018 252);
+  --color-paper: oklch(96.2% 0.006 112);
+  --color-paper-2: oklch(92.6% 0.01 106);
+  --color-sheet: oklch(98.6% 0.004 112);
+  --color-rule: oklch(85.5% 0.011 100);
+  --color-field: oklch(47.5% 0.078 214);
+  --color-field-deep: oklch(41% 0.068 215);
+  --color-field-text: oklch(93.5% 0.022 205);
+  --color-teal: oklch(53.5% 0.085 214);
+  --color-teal-bright: oklch(61.5% 0.102 214);
+  --color-hit: oklch(87% 0.072 208);
+  --color-stop: oklch(50% 0.16 28);
+
+  --text-display: clamp(2.6rem, 1.2rem + 5.1vw, 5.25rem);
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.035em;
+  --text-section: clamp(2rem, 1.3rem + 2.5vw, 3.25rem);
+  --text-section--line-height: 1.08;
+  --text-section--letter-spacing: -0.028em;
+  --text-title: clamp(1.35rem, 1.2rem + 0.6vw, 1.7rem);
+  --text-title--line-height: 1.2;
+  --text-title--letter-spacing: -0.015em;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html,
+  body {
+    overflow-x: clip;
+  }
+  html {
+    scroll-padding-top: 1.5rem;
+    scrollbar-color: var(--color-teal) var(--color-paper-2);
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    font-synthesis: none;
+    caret-color: var(--color-teal);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: 700;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+    min-width: 0;
+  }
+  p,
+  li {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: var(--color-hit);
+    color: var(--color-ink);
+  }
+  a,
+  button,
+  input {
+    touch-action: manipulation;
+  }
+  button {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-teal);
+    outline-offset: 3px;
+  }
+  .on-dark :focus-visible {
+    outline-color: var(--color-paper);
+  }
+}
+
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 84rem;
+    margin-inline: auto;
+    padding-inline: max(1.25rem, env(safe-area-inset-left));
+  }
+  @media (min-width: 48rem) {
+    .wrap {
+      padding-inline: 2.5rem;
+    }
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3.25rem;
+    padding: 0 1.6rem;
+    border-radius: 4px;
+    font-weight: 700;
+    white-space: nowrap;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    transition: background-color 160ms var(--ease-out);
+  }
+  .btn:hover {
+    background: var(--color-hit);
+  }
+  .btn:active {
+    transform: translateY(1px);
+  }
+
+  .link {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+    transition: text-decoration-color 160ms var(--ease-out);
+    text-decoration-color: color-mix(in oklch, currentColor 45%, transparent);
+  }
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  /* The word a search found. The tint wipes in when the query changes. */
+  .hit {
+    color: inherit;
+    border-radius: 2px;
+    padding: 0.06em 0.12em;
+    margin-inline: -0.12em;
+    background: linear-gradient(var(--color-hit), var(--color-hit)) left / 100% 100% no-repeat;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hit {
+      animation: wipe 520ms var(--ease-out) backwards;
+    }
+  }
+
+  /* One thread through the stages, then back: corrections return to the start. */
+  .stage {
+    position: relative;
+    padding: 0 0 2.25rem 2rem;
+    border-left: 2px solid var(--color-field-text);
+  }
+  .stage::before {
+    content: '';
+    position: absolute;
+    left: -8px;
+    top: 0.5rem;
+    width: 14px;
+    height: 14px;
+    background: var(--color-field-text);
+  }
+  .return {
+    border-left: 2px dashed var(--color-field-text);
+    padding-left: 2rem;
+    font-weight: 600;
+  }
+  @media (min-width: 64rem) {
+    .stage {
+      padding: 2rem 2rem 1.5rem 0;
+      border-left: 0;
+      border-top: 2px solid var(--color-field-text);
+    }
+    .stage::before {
+      left: 0;
+      top: -8px;
+    }
+    .return {
+      border: 2px dashed var(--color-field-text);
+      border-top: 0;
+      border-radius: 0 0 28px 28px;
+      padding: 0 1.5rem 1rem;
+      text-align: center;
+    }
+  }
+
+  /* The two halves of the mark slide together as the close scrolls in. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .mark-join .upper,
+      .mark-join .lower {
+        animation: join linear backwards;
+        animation-timeline: --close;
+        animation-range: entry 10% cover 45%;
+      }
+      .mark-join .upper {
+        --from: -9% -9%;
+      }
+      .mark-join .lower {
+        --from: 9% 9%;
+      }
+      .close {
+        view-timeline: --close;
+      }
+    }
+  }
+}
+
+@keyframes wipe {
+  from {
+    background-size: 0% 100%;
+  }
+}
+@keyframes join {
+  from {
+    translate: var(--from);
+  }
+}

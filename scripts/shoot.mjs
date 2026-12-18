@@ -1,0 +1,49 @@
+// Screenshots of the built site. Usage: npm run build && node scripts/shoot.mjs <out-dir>
+// Needs a Chromium browser; set CHROME_PATH if it is not Brave or Chrome on macOS.
+import { existsSync, mkdirSync } from 'node:fs'
+import puppeteer from 'puppeteer-core'
+import { preview } from 'vite'
+
+const out = process.argv[2] ?? 'shots'
+mkdirSync(out, { recursive: true })
+const executablePath = [
+  process.env.CHROME_PATH,
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser',
+].find((p) => p && existsSync(p))
+
+const server = await preview({ preview: { port: 4179, strictPort: true } })
+const browser = await puppeteer.launch({ executablePath, headless: true })
+const url = server.resolvedUrls.local[0]
+const problems = []
+
+for (const [width, height] of [[1440, 900], [1280, 800], [768, 1024], [375, 812]]) {
+  const page = await browser.newPage()
+  page.on('console', (m) => ['error', 'warn'].includes(m.type()) && problems.push(`${width}: ${m.text()}`))
+  page.on('pageerror', (e) => problems.push(`${width}: ${e.message}`))
+  await page.setViewport({ width, height, deviceScaleFactor: 1 })
+  await page.goto(url, { waitUntil: 'networkidle0' })
+  await page.evaluate(async () => {
+    for (const img of document.images) img.loading = 'eager'
+    await Promise.all([...document.images].map((i) => i.decode()))
+  })
+  await new Promise((r) => setTimeout(r, 700))
+  await page.screenshot({ path: `${out}/${width}-fold.png` })
+  const total = await page.evaluate(() => document.documentElement.scrollHeight)
+  let n = 0
+  for (let y = 0; y < total; y += height - 60) {
+    await page.evaluate((y) => scrollTo(0, y), y)
+    await new Promise((r) => setTimeout(r, 80))
+    await page.screenshot({ path: `${out}/${width}-${String(n++).padStart(2, '0')}.png` })
+  }
+  const overflow = await page.evaluate(() =>
+    [...document.querySelectorAll('body *')]
+      .filter((e) => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest('.mark-join'))
+      .map((e) => e.tagName + '.' + String(e.className).slice(0, 40)))
+  if (overflow.length) problems.push(`${width}: past the right edge: ${overflow.slice(0, 5).join(', ')}`)
+  console.log(width, 'height', total, 'shots', n)
+  await page.close()
+}
+await browser.close()
+await server.close()
+console.log(problems.length ? problems.join('\n') : 'no console errors, no horizontal overflow')
