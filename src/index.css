@@ -606,6 +606,13 @@
   fill: var(--color-madder);
 }
 
+/* Languages: one thread of colour runs through them */
+.languages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+}
+
 /* Founders */
 .people > li {
   padding: 1.25rem 0 1.25rem 1.5rem;
@@ -848,6 +855,9 @@ html[data-motion='on'] {
   .chip-clean {
     animation: ride 9s linear calc((var(--i) * -1.9s) - (var(--n) * 4.5s)) infinite;
   }
+  .languages li {
+    animation: dye 5.6s ease-in-out calc(var(--i) * 0.8s) infinite;
+  }
   .loom-cloth {
     animation: weave 2.4s linear infinite;
   }
@@ -992,5 +1002,15 @@ html[data-motion='on'] {
   }
   to {
     transform: rotate(3.2deg);
+  }
+}
+@keyframes dye {
+  0%,
+  22%,
+  100% {
+    color: var(--color-paper);
+  }
+  10% {
+    color: var(--color-saffron);
   }
 }

@@ -39,6 +39,17 @@ export const FOUNDERS = [
   },
 ] as const
 
+/** Languages the founders read and write, each in its own script. */
+export const LANGUAGES = [
+  ['uz', 'O‘zbekcha'],
+  ['ru', 'Русский'],
+  ['en', 'English'],
+  ['ms', 'Bahasa Melayu'],
+  ['id', 'Bahasa Indonesia'],
+  ['zh-Hans', '中文'],
+  ['yue-Hant', '粵語'],
+] as const
+
 /** An email to all three founders. The subject names the pilot when there is one. */
 export function pilotMail(pilot?: string) {
   const subject = pilot ? `${pilot}: pilot with Silko Labs` : 'Pilot with Silko Labs'

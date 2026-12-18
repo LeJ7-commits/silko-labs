@@ -1,4 +1,5 @@
-import { FOUNDERS, pilotMail } from '../lib/contact.ts'
+import type { CSSProperties } from 'react'
+import { FOUNDERS, LANGUAGES, pilotMail } from '../lib/contact.ts'
 import { Hem, Title } from '../Moving.tsx'
 import { Mark } from '../Mark.tsx'
 import { Silk } from '../Silk.tsx'
@@ -10,7 +11,12 @@ export function Close() {
       <div className="wrap grid items-center gap-x-14 gap-y-14 py-16 md:py-28 lg:grid-cols-2">
         <div>
           <Title className="text-poster max-w-[7ch]" text="Send us one problem" />
-          <p className="mt-10 text-xl font-semibold">Write in Uzbek, Russian or English.</p>
+          <p className="mt-10 text-xl font-semibold">Write in your language.</p>
+          <ul className="languages mt-3 max-w-[34rem] text-title font-bold">
+            {LANGUAGES.map(([code, name], i) => (
+              <li key={code} lang={code} style={{ '--i': i } as CSSProperties}>{name}</li>
+            ))}
+          </ul>
           <a className="btn mt-8" href={pilotMail()}>Email us</a>
         </div>
         <div className="mark-join relative mx-auto aspect-square w-full max-w-xl">
