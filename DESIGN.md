@@ -5,6 +5,7 @@ Teal, navy, the mark and Manrope come from the company deck. Tokens live in `src
 - **Idea:** Silko is silk. Uzbek ikat silk is the picture, and its threads tie the same word together across scripts.
 - **Colour:** dyed silk. Teal, saffron, madder, ink and paper each own whole sections.
 - **Type:** Manrope at poster size for the interface. PT Serif for document text, because Manrope has no ғ, қ or ҳ.
-- **Scenes:** one idea and one thing to operate in each: silk, papers, circles, digit reels, the letter, pilot panels, portraits.
+- **Scenes:** one idea and one thing to operate in each: silk, papers, circles, the letter, pilot panels, portraits.
 - **Silk:** a WebGL shader (`src/lib/silk-shader.ts`). It stops off screen and falls back to a CSS pattern.
-- **Motion:** base CSS is always the finished state. "Stop motion" in the header and the system setting both turn all movement off.
+- **Motion:** every section moves by itself while it is on screen, and hands over when the visitor touches it (`useShow`). Cloth hems wave between sections.
+- **Stop:** `<html data-motion>` is the one switch. The round button and the system setting both set it. Without it, or without JavaScript, the page is in its finished state.

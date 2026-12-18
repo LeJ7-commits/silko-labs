@@ -21,10 +21,10 @@ function start(canvas: HTMLCanvasElement, cover: boolean) {
   gl.bindAttribLocation(program, 0, 'p')
   gl.vertexAttribPointer(gl.getAttribLocation(program, 'p'), 2, gl.FLOAT, false, 0, 0)
   const at = (name: string) => gl.getUniformLocation(program, name)
-  const [size, time, touch, coverAt] = ['size', 'time', 'touch', 'cover'].map(at)
+  const [size, time, touch, coverAt, life] = ['size', 'time', 'touch', 'cover', 'life'].map(at)
   gl.uniform1f(coverAt, cover ? 1 : 0)
 
-  return (seconds: number, x: number, y: number, force: number) => {
+  return (seconds: number, x: number, y: number, force: number, unrolled: number, gust: number) => {
     const scale = Math.min(devicePixelRatio, 1.5)
     const w = Math.round(canvas.clientWidth * scale)
     const h = Math.round(canvas.clientHeight * scale)
@@ -37,6 +37,7 @@ function start(canvas: HTMLCanvasElement, cover: boolean) {
     gl.uniform2f(size, w, h)
     gl.uniform1f(time, seconds)
     gl.uniform3f(touch, x, y, force)
+    gl.uniform2f(life, unrolled, gust)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
   }
 }
@@ -61,16 +62,24 @@ export function Silk({ cover = false, className }: { cover?: boolean; className?
     let x = 0
     let y = 0
 
+    let began = 0
+    let gust = 0
+    let lastScroll = scrollY
+
     const tick = (now: number) => {
+      began ||= now
       force *= 0.965
-      draw(now / 1000 + 20, x, y, force)
+      gust = gust * 0.94 + Math.min(1, Math.abs(scrollY - lastScroll) / 60) * 0.06
+      lastScroll = scrollY
+      const t = Math.min(1, (now - began) / 1800)
+      draw(now / 1000 + 20, x, y, force, moving ? 1 - (1 - t) ** 3 : 1, gust)
       frame = visible && moving ? requestAnimationFrame(tick) : 0
     }
     const onMove = (event: PointerEvent) => {
       const box = canvas.getBoundingClientRect()
       x = (event.clientX - box.left) / box.height
       y = 1 - (event.clientY - box.top) / box.height
-      force = Math.min(1, force + 0.09)
+      force = Math.min(1, force + 0.12)
     }
     const seen = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting

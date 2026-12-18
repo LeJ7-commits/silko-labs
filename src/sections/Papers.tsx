@@ -1,5 +1,7 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
+import { useMotion, useShow } from '../lib/motion.ts'
 import { exactCount, search } from '../lib/uzbek.ts'
+import { Hem, Title } from '../Moving.tsx'
 
 // Written for this page. Not client documents.
 const PAPERS = [
@@ -15,7 +17,6 @@ const WORDS = [
   { word: 'kun', meaning: 'day' },
 ]
 
-const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 const START = PAPERS.map(() => ({ x: 0, y: 0 }))
 
 function highlight(text: string, query: string): ReactNode[] {
@@ -31,7 +32,8 @@ function highlight(text: string, query: string): ReactNode[] {
 export function Papers() {
   const [query, setQuery] = useState(WORDS[0].word)
   const [moved, setMoved] = useState(START)
-  const [threads, setThreads] = useState<string[]>([])
+  const svg = useRef<SVGSVGElement>(null)
+  const moving = useMotion()
   const [held, setHeld] = useState(-1)
   const stage = useRef<HTMLDivElement>(null)
   const grab = useRef({ x: 0, y: 0 })
@@ -39,31 +41,58 @@ export function Papers() {
   const found = PAPERS.reduce((sum, paper) => sum + search(paper.text, query).length, 0)
   const exact = PAPERS.reduce((sum, paper) => sum + exactCount(paper.text, query), 0)
 
-  // Tie a thread from each found word to the next one.
+  const { playing, stop } = useShow(stage, 3200, () => {
+    const now = WORDS.findIndex(({ word }) => word === query)
+    setQuery(WORDS[(now + 1) % WORDS.length].word)
+  })
+  const choose = (word: string) => {
+    stop()
+    setQuery(word)
+  }
+
+  // Tie a thread from each found word to the next one. Writes straight to the
+  // SVG, because the papers sway and this runs on every frame.
   const tie = useCallback(() => {
-    const box = stage.current?.getBoundingClientRect()
-    if (!box) return
-    const knots = [...stage.current!.querySelectorAll('mark')].map((mark) => mark.getBoundingClientRect())
-    setThreads(
-      knots.slice(1).map((to, i) => {
-        const from = knots[i]
-        const beside = to.left > from.right
-        const [x1, y1] = beside ? [from.left + from.width / 2, from.top] : [from.left, from.top + from.height / 2]
-        const [x2, y2] = beside ? [to.left + to.width / 2, to.top] : [to.left, to.top + to.height / 2]
-        const sag = beside ? Math.min(90, (x2 - x1) / 4) : 30
-        const [a, b] = beside ? [`${x1 - box.left + sag} ${Math.min(y1, y2) - box.top - 190}`, `${x2 - box.left - sag} ${Math.min(y1, y2) - box.top - 190}`] : [`${x1 - box.left - sag} ${y1 - box.top}`, `${x2 - box.left - sag} ${y2 - box.top}`]
-        return `M${x1 - box.left} ${y1 - box.top}C${a} ${b} ${x2 - box.left} ${y2 - box.top}`
-      }),
-    )
+    if (!stage.current || !svg.current) return
+    const box = stage.current.getBoundingClientRect()
+    const knots = [...stage.current.querySelectorAll('mark')].map((mark) => mark.getBoundingClientRect())
+    svg.current.querySelectorAll('path').forEach((path, i) => {
+      const from = knots[i]
+      const to = knots[i + 1]
+      if (!from || !to) return
+      const beside = to.left > from.right
+      const x1 = (beside ? from.left + from.width / 2 : from.left) - box.left
+      const y1 = (beside ? from.top : from.top + from.height / 2) - box.top
+      const x2 = (beside ? to.left + to.width / 2 : to.left) - box.left
+      const y2 = (beside ? to.top : to.top + to.height / 2) - box.top
+      const bend = beside ? Math.min(90, (x2 - x1) / 4) : -30
+      const high = Math.min(y1, y2) - 190
+      path.setAttribute('d', `M${x1} ${y1}C${x1 + bend} ${beside ? high : y1} ${beside ? x2 - bend : x2 + bend} ${beside ? high : y2} ${x2} ${y2}`)
+    })
   }, [])
 
-  useBrowserLayoutEffect(tie, [tie, query, moved])
+  useEffect(tie, [tie, query, moved])
   useEffect(() => {
-    const observer = new ResizeObserver(tie)
-    observer.observe(stage.current!)
+    let frame = 0
+    let visible = false
+    const loop = () => {
+      tie()
+      frame = visible && moving ? requestAnimationFrame(loop) : 0
+    }
+    const seen = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      if (visible && !frame) loop()
+    })
+    const resized = new ResizeObserver(tie)
+    seen.observe(stage.current!)
+    resized.observe(stage.current!)
     document.fonts.ready.then(tie)
-    return () => observer.disconnect()
-  }, [tie])
+    return () => {
+      cancelAnimationFrame(frame)
+      seen.disconnect()
+      resized.disconnect()
+    }
+  }, [tie, moving])
 
   const shift = (i: number, dx: number, dy: number) => {
     const limit = (n: number, max: number) => Math.max(-max, Math.min(max, n))
@@ -71,6 +100,7 @@ export function Papers() {
   }
   const onDown = (i: number) => (event: PointerEvent<HTMLElement>) => {
     if (event.pointerType === 'touch') return
+    stop()
     event.currentTarget.setPointerCapture(event.pointerId)
     grab.current = { x: event.clientX, y: event.clientY }
     setHeld(i)
@@ -88,26 +118,28 @@ export function Papers() {
   }
 
   return (
-    <section id="search" className="overflow-clip bg-saffron">
+    <section id="search" className="scene-section bg-saffron">
+      <Hem color="saffron" />
       <div className="wrap py-16 md:py-24">
         <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
-          <h2 className="text-display max-w-[10ch]">Find one word in two scripts</h2>
+          <Title className="text-display max-w-[10ch]" text="Find one word in two scripts" />
           <div className="flex flex-wrap gap-3" role="group" aria-label="Select a word">
             {WORDS.map(({ word, meaning }) => (
-              <button key={word} type="button" aria-pressed={query === word} onClick={() => setQuery(word)} className="chip">
+              <button key={word} type="button" aria-pressed={query === word} onClick={() => choose(word)} className="chip">
                 <span className="font-doc text-2xl">{word}</span> <span>{meaning}</span>
               </button>
             ))}
             <label className="chip chip-input">
               <span className="sr-only">Type a different word</span>
-              <input name="query" type="search" autoComplete="off" spellCheck={false} maxLength={24} placeholder="Type a word…" value={WORDS.some((w) => w.word === query) ? '' : query} onChange={(event) => setQuery(event.target.value)} />
+              <input name="query" type="search" autoComplete="off" spellCheck={false} maxLength={24} placeholder="Type a word…" value={WORDS.some((w) => w.word === query) ? '' : query} onChange={(event) => choose(event.target.value)} />
             </label>
           </div>
         </div>
 
-        <div ref={stage} className="relative mt-12 grid gap-10 md:mt-20 md:grid-cols-3 md:gap-14">
+        <div ref={stage} data-enter className="papers relative mt-12 grid gap-10 md:mt-20 md:grid-cols-3 md:gap-14">
           {PAPERS.map((paper, i) => (
             <div key={paper.name} className={i === 1 ? 'md:mt-20' : i === 2 ? 'md:-mt-4' : ''} style={{ translate: `${moved[i].x}px ${moved[i].y}px`, zIndex: held === i ? 3 : 1 }}>
+              <div className="sheet-sway" style={{ '--i': i } as CSSProperties}>
               <article
                 className={`sheet ${held === i ? 'is-held' : ''}`}
                 style={{ rotate: `${paper.tilt}deg` }}
@@ -119,17 +151,18 @@ export function Papers() {
                 <button type="button" className="sheet-grip" aria-label={`Move the ${paper.name.toLowerCase()} with the arrow keys`} onKeyDown={onKey(i)}>{paper.name}</button>
                 <p lang={paper.lang}>{highlight(paper.text, query)}</p>
               </article>
+              </div>
             </div>
           ))}
-          <svg key={query} className="threads" aria-hidden="true">
-            {threads.map((d, i) => (
-              <path key={i} d={d} pathLength={1} style={{ animationDelay: `${i * 140}ms` }} />
+          <svg key={query} ref={svg} className="threads" aria-hidden="true">
+            {Array.from({ length: Math.max(0, found - 1) }, (_, i) => (
+              <path key={i} pathLength={1} style={{ animationDelay: `${i * 160}ms` }} />
             ))}
           </svg>
         </div>
 
         <div className="mt-14 flex flex-wrap items-baseline justify-between gap-x-10 gap-y-3 md:mt-24">
-          <p role="status" className="text-title font-bold">
+          <p role={playing ? undefined : 'status'} className="text-title font-bold">
             {!query.trim() ? 'Type a word.' : found ? `We find ${found}. A standard search finds ${exact}.` : 'These samples do not have that word.'}
           </p>
           <p className="hidden md:block">Move the papers. They are samples.</p>

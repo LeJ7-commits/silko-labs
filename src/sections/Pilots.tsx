@@ -1,4 +1,6 @@
-import { useState, type CSSProperties, type ReactNode } from 'react'
+import { useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useShow } from '../lib/motion.ts'
+import { Hem, Title } from '../Moving.tsx'
 
 // 40 cases in mixed order. A higher number is more urgent.
 const CASES = Array.from({ length: 40 }, (_, i) => (i * 17 + 5) % 40)
@@ -70,19 +72,26 @@ const PILOTS: { name: string; text: ReactNode; art: ReactNode; tone: string }[] 
 
 export function Pilots() {
   const [open, setOpen] = useState(0)
+  const ref = useRef<HTMLDivElement>(null)
+  const { stop } = useShow(ref, 2000, () => setOpen((n) => (n + 1) % PILOTS.length))
+  const choose = (i: number) => {
+    stop()
+    setOpen(i)
+  }
   return (
-    <section id="pilots" className="bg-paper">
+    <section id="pilots" className="scene-section bg-paper">
+      <Hem color="paper" />
       <div className="wrap py-16 md:py-28">
         <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-4">
-          <h2 className="text-display max-w-[9ch]">Select your first pilot</h2>
+          <Title className="text-display max-w-[9ch]" text="Select your first pilot" />
           <p className="max-w-[28ch] text-lg">We are a new company. You can be our first partner.</p>
         </div>
-        <div className="panels mt-12" data-open={open}>
+        <div ref={ref} data-enter className="panels mt-12" data-open={open}>
           {PILOTS.map((pilot, i) => (
-            <article key={pilot.name} className={`panel ${pilot.tone} ${open === i ? 'is-open' : ''}`} onPointerEnter={(event) => event.pointerType === 'mouse' && setOpen(i)}>
+            <article key={pilot.name} className={`panel ${pilot.tone} ${open === i ? 'is-open' : ''}`} onPointerEnter={(event) => event.pointerType === 'mouse' && choose(i)}>
               <div className="panel-art" aria-hidden="true">{pilot.art}</div>
               <h3>
-                <button type="button" aria-expanded={open === i} onClick={() => setOpen(i)} className="text-section text-left">{pilot.name}</button>
+                <button type="button" aria-expanded={open === i} onClick={() => choose(i)} className="text-section text-left">{pilot.name}</button>
               </h3>
               <div className="panel-text">{pilot.text}</div>
             </article>

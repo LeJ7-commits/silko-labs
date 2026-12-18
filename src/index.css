@@ -153,15 +153,13 @@
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
   }
-  @media (prefers-reduced-motion: no-preference) {
-    .hit {
-      animation: wipe 520ms var(--ease-out) backwards;
-    }
+  html[data-motion='on'] .hit {
+    animation: wipe 520ms var(--ease-out) backwards;
   }
 
   /* The two halves of the mark slide together as the close scrolls in. */
   @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
+    html[data-motion='on'] {
       .mark-join .upper,
       .mark-join .lower {
         animation: join linear backwards;
@@ -327,107 +325,6 @@
   background: repeating-radial-gradient(circle, var(--color-saffron) 0 9%, var(--color-madder) 9% 17%, var(--color-paper) 17% 20%, var(--color-ink) 20% 25%, var(--color-teal-bright) 25% 36%);
 }
 
-/* Digit reels */
-.reels {
-  --reel: clamp(2.2rem, 8.4vw, 7.25rem);
-  position: relative;
-  width: fit-content;
-  margin-inline: auto;
-}
-.reel-row {
-  display: grid;
-  grid-template-columns: repeat(8, var(--reel));
-  gap: clamp(2px, 0.5vw, 8px);
-  font-family: var(--font-doc);
-  font-size: calc(var(--reel) * 0.95);
-  line-height: 1;
-  text-align: center;
-}
-.reel-row > :nth-child(2),
-.reel-row > :nth-child(5) {
-  margin-right: calc(var(--reel) * 0.14);
-}
-.scan {
-  padding: 0.2em 0;
-  color: var(--color-muted);
-  position: relative;
-  overflow: clip;
-}
-.scan::after {
-  content: '';
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 14%;
-  background: linear-gradient(90deg, transparent, var(--color-hit));
-  mix-blend-mode: multiply;
-  translate: -110%;
-}
-.reel button {
-  width: 100%;
-  min-height: 2.9rem;
-  border-radius: 6px;
-}
-.reel button:hover {
-  background: var(--color-rule);
-}
-.reel button:active {
-  translate: 0 2px;
-}
-.reel-window {
-  height: 1.3em;
-  overflow: clip;
-  border-radius: 8px;
-  background: var(--color-ink);
-  color: var(--color-paper);
-  transition: background-color 250ms var(--ease-out);
-}
-.is-wrong .reel-window {
-  background: var(--color-madder);
-}
-.reel-strip {
-  transition: transform 600ms var(--ease-out);
-}
-.reel-strip span {
-  display: grid;
-  place-items: center;
-  height: 1.3em;
-}
-.stamp-box {
-  position: absolute;
-  top: -4.2rem;
-  right: 0;
-  pointer-events: none;
-}
-.stamp {
-  padding: 0.1em 0.45em;
-  border: 0.13em solid;
-  border-radius: 10px;
-  background: var(--color-paper-2);
-  color: var(--color-madder);
-  font-size: clamp(1.5rem, 4vw, 3.25rem);
-  font-weight: 800;
-  line-height: 1.15;
-  rotate: 8deg;
-}
-.stamp.is-ok {
-  color: var(--color-field);
-}
-.bit {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 16px;
-  height: 22px;
-  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
-}
-
-@media (min-width: 80rem) {
-  .stamp-box {
-    top: 34%;
-    right: -11rem;
-  }
-}
-
 /* One letter, four steps */
 .journey {
   height: 460vh;
@@ -533,7 +430,7 @@
   stroke-dashoffset: 1;
   transition: stroke-dashoffset 900ms var(--ease-out);
 }
-.strands path:nth-child(even) {
+.strands g:nth-child(even) path {
   stroke: var(--color-teal-bright);
 }
 .weaver {
@@ -779,16 +676,13 @@
 }
 
 /* Motion. Everything above is the finished state; this only adds the travel. */
-@media (prefers-reduced-motion: no-preference) {
+html[data-motion='on'] {
   .threads path {
     animation: draw 800ms var(--ease-out) backwards;
   }
   .pop,
   .bio {
     animation: rise 500ms var(--ease-out) backwards;
-  }
-  .stamp {
-    animation: slam 380ms var(--ease-out) backwards;
   }
   .panel.is-open .tick {
     animation: draw 500ms var(--ease-out) calc(var(--i) * 180ms + 200ms) backwards;
@@ -806,17 +700,6 @@
   .beam {
     animation: scan 2.6s var(--ease-out) infinite alternate;
   }
-  @supports (animation-timeline: view()) {
-    .band-track {
-      animation: slide linear both;
-      animation-timeline: view(block);
-    }
-    .scan::after {
-      animation: sweep linear both;
-      animation-timeline: view(block);
-      animation-range: entry 60% cover 60%;
-    }
-  }
 }
 html[data-motion='off'] *,
 html[data-motion='off'] *::before,
@@ -824,12 +707,6 @@ html[data-motion='off'] *::after {
   animation: none !important;
   transition: none !important;
 }
-@media (prefers-reduced-motion: reduce) {
-  html:not([data-motion='on']) * {
-    transition: none !important;
-  }
-}
-
 @keyframes draw {
   from {
     stroke-dashoffset: 1;
@@ -862,11 +739,236 @@ html[data-motion='off'] *::after {
 }
 @keyframes slide {
   to {
-    transform: translateX(-42%);
+    transform: translateX(-50%);
   }
 }
-@keyframes sweep {
+
+/* Cloth edges and section order */
+.scene-section {
+  position: relative;
+  overflow-x: clip;
+}
+.journey {
+  position: relative;
+}
+.hem {
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: 0;
+  z-index: 5;
+  width: 200%;
+  height: clamp(1.75rem, 4.5vw, 4.5rem);
+  pointer-events: none;
+}
+
+/* Title words. Visible unless motion is on and the title is not seen yet. */
+.word {
+  display: inline-block;
+  overflow: clip;
+  overflow-clip-margin: 0.12em;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+  vertical-align: top;
+}
+.word > span {
+  display: inline-block;
+}
+.hero-title .line {
+  display: block;
+  width: fit-content;
+  white-space: nowrap;
+}
+.flip > span {
+  display: inline-block;
+  transform-origin: 50% 60%;
+}
+.motion-button {
+  position: fixed;
+  right: max(0.9rem, env(safe-area-inset-right));
+  bottom: max(1.2rem, env(safe-area-inset-bottom));
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 2px solid var(--color-paper);
+  border-radius: 50%;
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+.motion-button:hover {
+  background: var(--color-saffron);
+  color: var(--color-ink);
+}
+.strands .bead {
+  stroke: var(--color-paper);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 0.001 2;
+  stroke-dashoffset: 0;
+  opacity: 0;
+}
+@media (max-width: 63.99rem) {
+  .steps p {
+    right: 4.5rem;
+  }
+}
+
+html[data-motion='on'] {
+  .hem {
+    animation: wave 9s linear infinite;
+  }
+  .band-track {
+    animation: slide 38s linear infinite;
+  }
+  .band-track.is-back {
+    animation-direction: reverse;
+    animation-duration: 52s;
+  }
+  .word > span {
+    transition: transform 900ms var(--ease-out) calc(var(--i) * 90ms);
+  }
+  .title:not([data-seen]) .word > span {
+    transform: translateY(115%) rotate(6deg);
+  }
+  .hero-title .line:not(.flip) {
+    animation: rise-line 1000ms var(--ease-out) backwards;
+  }
+  .flip > span {
+    animation: flip 620ms var(--ease-out) calc(var(--i) * 65ms) backwards;
+  }
+  .btn {
+    animation: rise-line 900ms var(--ease-out) 300ms backwards;
+  }
+
+  /* Papers fly in, then sway */
+  .sheet-sway {
+    animation: sway 5s ease-in-out calc(var(--i) * -1.7s) infinite alternate;
+  }
+  .sheet-sway:has(.is-held) {
+    animation-play-state: paused;
+  }
+  .sheet {
+    transition: scale 300ms var(--ease-out), box-shadow 300ms var(--ease-out), transform 1100ms var(--ease-out);
+  }
+  .papers:not([data-seen]) .sheet {
+    transform: translateY(70vh) rotate(24deg);
+  }
+
+  .orb-ikat {
+    animation: breathe 1.6s ease-in-out infinite alternate;
+  }
+
+  .journey[data-step='2'] .bead,
+  .journey[data-step='3'] .bead {
+    opacity: 1;
+    animation: bead 1.6s linear infinite;
+  }
+  .journey[data-step='2'] .weaver {
+    animation: bob 2.6s ease-in-out 900ms infinite alternate;
+  }
+  .journey[data-step='3'] .reply {
+    animation: bob 3s ease-in-out 900ms infinite alternate;
+  }
+
+  .panel {
+    transition: transform 900ms var(--ease-out);
+  }
+  .panel:nth-child(2) {
+    transition-delay: 120ms;
+  }
+  .panel:nth-child(3) {
+    transition-delay: 240ms;
+  }
+  .panels:not([data-seen]) .panel {
+    transform: translateY(40vh);
+  }
+  .is-open .missing rect {
+    animation: march 900ms linear infinite;
+  }
+  .is-open .triage circle:is([r='16']) {
+    animation: pulse 900ms ease-in-out infinite alternate;
+  }
+
+  .face[aria-pressed='true'] {
+    animation: ring 1.5s ease-in-out infinite alternate;
+  }
+  .portrait img {
+    transition: transform 1200ms var(--ease-out), opacity 500ms;
+  }
+  .portrait:not([data-seen]) img {
+    opacity: 0;
+    transform: translateY(6rem) rotate(-6deg) scale(0.85);
+  }
+  .portrait:not([data-seen]) .face {
+    opacity: 0;
+  }
+
+  .silk-still {
+    animation: drift 6s linear infinite;
+  }
+}
+
+@keyframes wave {
   to {
-    translate: 760%;
+    transform: translateX(-25%);
+  }
+}
+@keyframes rise-line {
+  from {
+    opacity: 0;
+    transform: translateY(0.5em) rotate(3deg);
+  }
+}
+@keyframes flip {
+  from {
+    opacity: 0;
+    transform: perspective(700px) rotateX(-95deg) translateY(0.3em);
+  }
+}
+@keyframes sway {
+  from {
+    transform: translateY(-10px) rotate(-1.8deg);
+  }
+  to {
+    transform: translateY(12px) rotate(1.8deg);
+  }
+}
+@keyframes breathe {
+  to {
+    transform: scale(1.045);
+  }
+}
+@keyframes bead {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -1;
+  }
+}
+@keyframes bob {
+  to {
+    transform: translate(-50%, -54%) rotate(2deg);
+  }
+}
+@keyframes march {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+@keyframes pulse {
+  to {
+    fill: var(--color-paper);
+  }
+}
+@keyframes ring {
+  to {
+    scale: 1.06;
+  }
+}
+@keyframes drift {
+  to {
+    background-position: 0 180px, 0 0;
   }
 }

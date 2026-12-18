@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
+import { useShow } from '../lib/motion.ts'
+import { Hem, Title } from '../Moving.tsx'
 
 // Parameters in billions. Scores: UzLiB "All" column, LEADERBOARD.md, 18 Dec 2026.
 const SMALL = { name: 'NeuronAI', note: 'More Uzbek training', size: 4, score: 66 }
@@ -9,37 +11,19 @@ const scaleFor = { size: (n: number) => Math.sqrt(n / 397), score: (n: number) =
 
 export function Scale() {
   const [view, setView] = useState<'size' | 'score'>('size')
-  const touched = useRef(false)
   const ref = useRef<HTMLDivElement>(null)
-
-  // Show the size first, then turn to the score one time.
-  useEffect(() => {
-    let timer = 0
-    const seen = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return
-        seen.disconnect()
-        timer = window.setTimeout(() => !touched.current && setView('score'), 1500)
-      },
-      { threshold: 0.6 },
-    )
-    seen.observe(ref.current!)
-    return () => {
-      seen.disconnect()
-      clearTimeout(timer)
-    }
-  }, [])
-
+  const { stop } = useShow(ref, 2800, () => setView((now) => (now === 'size' ? 'score' : 'size')))
   const choose = (next: 'size' | 'score') => {
-    touched.current = true
+    stop()
     setView(next)
   }
 
   return (
-    <section className="bg-paper">
+    <section className="scene-section bg-paper">
+      <Hem color="paper" />
       <div className="wrap py-16 md:py-28">
         <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
-          <h2 className="text-display max-w-[11ch]">The small model wins</h2>
+          <Title className="text-display max-w-[11ch]" text="The small model wins" />
           <div className="switch" role="group" aria-label="Compare the models by">
             <button type="button" aria-pressed={view === 'size'} onClick={() => choose('size')}>Size</button>
             <button type="button" aria-pressed={view === 'score'} onClick={() => choose('score')}>Uzbek test</button>
@@ -52,7 +36,7 @@ export function Scale() {
               <div className="orb-box">
                 <div className={`orb ${model === SMALL ? 'orb-ikat' : 'bg-ink'}`} style={{ scale: String(scaleFor[view](model[view])) }} />
               </div>
-              <p className="mt-4 text-display font-bold tabular-nums" key={view}>
+              <p className="mt-4 text-display font-bold tabular-nums" key={`${model.name}-${view}`}>
                 <span className="pop inline-block">{model[view]}{view === 'size' ? '' : '%'}</span>
               </p>
               <p className="mb-3 font-semibold">{view === 'size' ? 'billion parameters' : 'correct answers'}</p>

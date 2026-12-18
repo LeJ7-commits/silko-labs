@@ -74,16 +74,3 @@ export function exactCount(source: string, query: string): number {
   const needle = query.trim().toLowerCase()
   return needle ? source.toLowerCase().split(needle).length - 1 : 0
 }
-
-const DIGIT_LOOKALIKES: Record<string, string> = {
-  O: '0', o: '0', О: '0', о: '0', l: '1', I: '1', S: '5', B: '8', В: '8',
-}
-
-/** Reads the digits of an amount, undoing letters a scanner put in their place. */
-export function digits(amount: string): string {
-  return amount
-    .split('')
-    .map((c) => DIGIT_LOOKALIKES[c] ?? c)
-    .filter((c) => c >= '0' && c <= '9')
-    .join('')
-}

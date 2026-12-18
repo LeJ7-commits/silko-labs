@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Hem, Title } from '../Moving.tsx'
 import { Mark } from '../Mark.tsx'
 import { Silk } from '../Silk.tsx'
 
@@ -44,9 +45,10 @@ export function Journey() {
 
   return (
     <section ref={track} className="journey on-dark bg-ink text-paper" data-step={step}>
+      <Hem color="ink" />
       <div className="journey-pin">
         <div className="wrap flex items-baseline justify-between gap-8">
-          <h2 className="text-section">Follow one letter</h2>
+          <Title className="text-section" text="Follow one letter" />
           <p className="hidden font-semibold text-field-text sm:block">All steps run on your servers.</p>
         </div>
 
@@ -66,7 +68,10 @@ export function Journey() {
           </div>
           <svg className="strands" viewBox="0 0 300 300" preserveAspectRatio="none">
             {[40, 84, 128, 172, 216, 260].map((y, i) => (
-              <path key={y} d={`M0 ${y}C150 ${y} 150 ${130 + i * 8} 300 ${130 + i * 8}`} pathLength={1} style={{ transitionDelay: `${i * 70}ms` }} />
+              <g key={y}>
+                <path d={`M0 ${y}C150 ${y} 150 ${130 + i * 8} 300 ${130 + i * 8}`} pathLength={1} style={{ transitionDelay: `${i * 70}ms` }} />
+                <path className="bead" d={`M0 ${y}C150 ${y} 150 ${130 + i * 8} 300 ${130 + i * 8}`} pathLength={1} style={{ animationDelay: `${i * -370}ms` }} />
+              </g>
             ))}
           </svg>
           <div className="weaver">

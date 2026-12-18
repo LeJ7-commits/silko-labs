@@ -1,13 +1,15 @@
 import { FOUNDERS, PILOT_MAILTO } from '../lib/contact.ts'
+import { Hem, Title } from '../Moving.tsx'
 import { Mark } from '../Mark.tsx'
 import { Silk } from '../Silk.tsx'
 
 export function Close() {
   return (
-    <footer id="contact" className="close on-dark overflow-clip bg-ink text-paper">
+    <footer id="contact" className="close scene-section on-dark bg-ink text-paper">
+      <Hem color="ink" />
       <div className="wrap grid items-center gap-x-14 gap-y-14 py-16 md:py-28 lg:grid-cols-2">
         <div>
-          <h2 className="text-poster max-w-[7ch]">Send us one problem</h2>
+          <Title className="text-poster max-w-[7ch]" text="Send us one problem" />
           <p className="mt-10 text-xl font-semibold">Write in Uzbek, Russian or English.</p>
           <a className="btn mt-8" href={PILOT_MAILTO}>Email us</a>
         </div>

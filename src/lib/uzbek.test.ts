@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { digits, exactCount, fold, search } from './uzbek.ts'
+import { exactCount, fold, search } from './uzbek.ts'
 
 const words = (source: string, query: string) =>
   search(source, query).map(({ start, end }) => source.slice(start, end))
@@ -29,9 +29,4 @@ test('empty and unmatched queries return nothing', () => {
   assert.deepEqual(search('matn', '  '), [])
   assert.deepEqual(search('matn', 'zzz'), [])
   assert.equal(exactCount('matn', ''), 0)
-})
-
-test('digits reads through scanner look-alikes', () => {
-  assert.equal(digits('l2 5OO OOO'), '12500000')
-  assert.equal(digits('12 500 000'), '12500000')
 })
