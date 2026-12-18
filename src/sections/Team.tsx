@@ -28,7 +28,7 @@ export function Team() {
             height={1062}
             loading="lazy"
             alt="The three founders at their Lund University graduation"
-            className="h-auto w-full rounded-md"
+            className="h-auto w-full rounded-[28px]"
           />
           {FOUNDERS.map((founder, i) => (
             <button

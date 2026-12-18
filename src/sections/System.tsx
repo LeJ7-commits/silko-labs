@@ -77,9 +77,9 @@ function Diagram({ plan, tall = false, className }: { plan: Plan; tall?: boolean
   return (
     <div className={`system relative ${className}`} data-live aria-hidden="true">
       <svg viewBox={`0 0 ${w} ${h}`} className="block w-full overflow-visible">
-        <rect className="wall" {...{ x: wall.x, y: wall.y, width: wall.w, height: wall.h }} rx={18} />
-        <rect x={wall.x + 26} y={wall.y - 22} width={font * 8.1} height={44} rx={22} fill="var(--color-saffron)" />
-        <text x={wall.x + 26 + font * 4.05} y={wall.y + 8} textAnchor="middle" fontSize={font * 0.92} fontWeight={800} fill="var(--color-ink)">Your servers</text>
+        <rect className="wall" {...{ x: wall.x, y: wall.y, width: wall.w, height: wall.h }} rx={40} />
+        <rect x={wall.x + 44} y={wall.y - 22} width={font * 8.1} height={44} rx={22} fill="var(--color-saffron)" />
+        <text x={wall.x + 44 + font * 4.05} y={wall.y + 8} textAnchor="middle" fontSize={font * 0.92} fontWeight={800} fill="var(--color-ink)">Your servers</text>
 
         {[...pipes.in, ...pipes.mid, ...pipes.out].map((d) => <path key={d} className="pipe" d={d} />)}
         <path className="pipe is-back" d={pipes.back} />
@@ -108,14 +108,14 @@ function Diagram({ plan, tall = false, className }: { plan: Plan; tall?: boolean
 
         {inputs.map((b, i) => (
           <g key={i} className="node">
-            <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={10} fill="var(--color-sheet)" />
-            <path d={['M2 0H15L22 7V28H2ZM6 13H18M6 20H18', 'M0 4H26V25H0ZM0 4L13 16 26 4', 'M0 8V0H8M18 0H26V8M26 20V28H18M8 28H0V20M0 14H26', 'M0 2H26V26H0ZM0 10H26M0 18H26M9 2V26'][i]} transform={`translate(${b.x + 18} ${b.y + b.h / 2 - 14})`} fill="none" stroke="var(--color-madder)" strokeWidth={2.5} />
-            <text x={b.x + 58} y={b.y + b.h / 2 + font * 0.34} fontSize={font * 0.9} fontWeight={700} fill="var(--color-ink)">{INPUTS[i]}</text>
+            <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={b.h / 2} fill="var(--color-sheet)" />
+            <path d={['M2 0H15L22 7V28H2ZM6 13H18M6 20H18', 'M0 4H26V25H0ZM0 4L13 16 26 4', 'M0 8V0H8M18 0H26V8M26 20V28H18M8 28H0V20M0 14H26', 'M0 2H26V26H0ZM0 10H26M0 18H26M9 2V26'][i]} transform={`translate(${b.x + 24} ${b.y + b.h / 2 - 14})`} fill="none" stroke="var(--color-madder)" strokeWidth={2.5} />
+            <text x={b.x + 62} y={b.y + b.h / 2 + font * 0.34} fontSize={font * 0.9} fontWeight={700} fill="var(--color-ink)">{INPUTS[i]}</text>
           </g>
         ))}
 
         <g transform={`translate(${clean.x} ${clean.y})`}>
-          <rect width={clean.w} height={clean.h} rx={10} fill="var(--color-ink)" />
+          <rect width={clean.w} height={clean.h} rx={28} fill="var(--color-ink)" />
           <text x={24} y={44} fontSize={font * 1.15} fontWeight={800} fill="var(--color-paper)">Clean</text>
           <g fontFamily="var(--font-doc)" fontSize={24} fill="var(--color-paper)" transform={`translate(24 ${clean.h * 0.47})`}>
             <text>Тўлов</text>
@@ -131,9 +131,9 @@ function Diagram({ plan, tall = false, className }: { plan: Plan; tall?: boolean
 
         {outputs.map((b, i) => (
           <g key={i} className="node-out" style={{ '--i': i } as CSSProperties}>
-            <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={10} fill="var(--color-saffron)" />
-            <text x={b.x + 20} y={b.y + b.h / 2 + (tall ? font * 0.34 : -4)} fontSize={font * (tall ? 0.95 : 1.1)} fontWeight={800} fill="var(--color-ink)">{OUTPUTS[i][0]}</text>
-            <text x={b.x + (tall ? 106 : 20)} y={b.y + b.h / 2 + (tall ? font * 0.3 : 24)} fontSize={tall ? 16 : 20} fontWeight={600} fill="var(--color-ink)">{OUTPUTS[i][1]}</text>
+            <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={tall ? b.h / 2 : 28} fill="var(--color-saffron)" />
+            <text x={b.x + 24} y={b.y + b.h / 2 + (tall ? font * 0.34 : -4)} fontSize={font * (tall ? 0.95 : 1.1)} fontWeight={800} fill="var(--color-ink)">{OUTPUTS[i][0]}</text>
+            <text x={b.x + (tall ? 110 : 24)} y={b.y + b.h / 2 + (tall ? font * 0.3 : 24)} fontSize={tall ? 16 : 20} fontWeight={600} fill="var(--color-ink)">{OUTPUTS[i][1]}</text>
           </g>
         ))}
         {!tall && <text x={note[0]} y={note[1]} textAnchor="middle" fontSize={24} fontWeight={700} fill="var(--color-paper)">Your team corrects it</text>}

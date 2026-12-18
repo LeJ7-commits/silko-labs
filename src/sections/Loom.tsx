@@ -1,67 +1,59 @@
 import type { CSSProperties } from 'react'
 import { Hem, Title } from '../Moving.tsx'
+import { Silk } from '../Silk.tsx'
 
-// Each thread carries one raw value in and one clean value out.
+// Each thread carries one raw value in and one clean value out. `turn` sets when
+// its words travel: threads that cross have different turns, so words never meet.
 const THREADS = [
-  { raw: 'Тўлов', clean: 'to‘lov', lane: 0 },
-  { raw: 'l5 кун', clean: '15 kun', lane: 2 },
-  { raw: 'ШАРТНОМА', clean: 'shartnoma', lane: 4 },
-  { raw: 'to`lov', clean: 'to‘lov', lane: 1 },
-  { raw: 'Shartnоma', clean: 'shartnoma', lane: 5 },
-  { raw: '15 KUN', clean: '15 kun', lane: 3 },
+  { raw: 'Тўлов', clean: 'to‘lov', lane: 0, turn: 0.1 },
+  { raw: 'l5 кун', clean: '15 kun', lane: 2, turn: 0.02 },
+  { raw: 'ШАРТНОМА', clean: 'shartnoma', lane: 4, turn: 0 },
+  { raw: 'to`lov', clean: 'to‘lov', lane: 1, turn: 0.27 },
+  { raw: 'Shartnоma', clean: 'shartnoma', lane: 5, turn: 0.05 },
+  { raw: '15 KUN', clean: '15 kun', lane: 3, turn: 0.29 },
 ]
 const COLORS = ['var(--color-saffron)', 'var(--color-hit)', 'var(--color-madder-light)']
 
-type Size = { w: number; h: number; chip: number; tall: number; font: number; loom: number }
-const WIDE: Size = { w: 1280, h: 460, chip: 168, tall: 48, font: 27, loom: 120 }
-const SMALL: Size = { w: 390, h: 420, chip: 92, tall: 34, font: 15.5, loom: 46 }
+type Size = { w: number; h: number; tall: number; font: number; loom: number; words: number }
+const WIDE: Size = { w: 1280, h: 480, tall: 50, font: 28, loom: 132, words: 2 }
+const SMALL: Size = { w: 390, h: 420, tall: 34, font: 16, loom: 58, words: 1 }
 
-function Threads({ w, h, chip, tall, font, loom, className }: Size & { className: string }) {
+function Threads({ w, h, tall, font, loom, words, className }: Size & { className: string }) {
   const mid = w / 2
   const row = (i: number) => (h / 6) * (i + 0.5)
-  // Keeps every word inside the frame.
-  const inside = (y: number) => Math.max(tall * 0.7, Math.min(h - tall * 0.7, y))
-  const label = (text: string) => (
-    <>
-      <rect x={-chip / 2} y={-tall / 2} width={chip} height={tall} rx={4} />
-      <text textAnchor="middle" y={font * 0.33} fontSize={font}>{text}</text>
-    </>
-  )
+  const edge = font * 5
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} className={`loom ${className}`} data-live aria-hidden="true">
-      {THREADS.map(({ raw, clean, lane }, i) => {
-        const from = row(i)
-        const to = row(lane)
-        const swing = (i < 3 ? 1 : -1) * h * 0.2
-        const into = `M${-chip} ${from}C${mid * 0.25} ${inside(from + swing)} ${mid * 0.45} ${inside(to - swing)} ${mid * 0.66} ${inside(to - swing * 0.4)}S${mid * 0.88} ${to} ${mid} ${to}`
-        const out = `M${mid} ${to}H${w + chip}`
-        const color = COLORS[Math.floor(lane / 2)]
-        return (
-          <g key={raw} style={{ '--c': color, '--i': i } as CSSProperties}>
-            <path className="strand" d={into} />
-            <path className="strand is-clean" d={out} />
-            {[0, 1].map((n) => (
-              <g key={n} style={{ '--n': n } as CSSProperties}>
-                <g className="chip-raw" style={{ offsetPath: `path("${into}")` }}>{label(raw)}</g>
-                <g className="chip-clean" style={{ offsetPath: `path("${out}")` }}>{label(clean)}</g>
-              </g>
-            ))}
-          </g>
-        )
-      })}
-      <svg x={mid - loom / 2} y={0} width={loom} height={h} viewBox={`0 0 120 ${(h * 120) / loom}`} preserveAspectRatio="xMidYMin slice">
-        <rect width="120" height="2000" fill="var(--color-madder)" />
-        <g className="loom-cloth">
-          {Array.from({ length: 12 }, (_, i) => (
-            <g key={i} transform={`translate(60 ${i * 120 - 60})`}>
-              <path d="M0-58L52 0 0 58-52 0Z" fill="var(--color-saffron)" />
-              <path d="M0-40L35 0 0 40-35 0Z" fill="var(--color-ink)" />
-              <path d="M0-24L20 0 0 24-20 0Z" fill="var(--color-paper)" />
+    <div className={`relative ${className}`} data-live aria-hidden="true">
+      <svg viewBox={`0 0 ${w} ${h}`} className="loom">
+        {THREADS.map(({ raw, clean, lane, turn }, i) => {
+          const from = row(i)
+          const to = row(lane)
+          const into = `M${-edge} ${from}C${mid * 0.3} ${from} ${mid * 0.45} ${to} ${mid} ${to}`
+          const out = `M${mid} ${to}H${w + edge}`
+          const pill = clean.length * font * 0.5 + tall
+          return (
+            <g key={raw} style={{ '--c': COLORS[Math.floor(lane / 2)] } as CSSProperties}>
+              <path className="strand" d={into} />
+              <path className="strand is-clean" d={out} />
+              {Array.from({ length: words }, (_, n) => (
+                <g key={n} style={{ '--at': (turn * 2 + n) / words } as CSSProperties}>
+                  <g className="word-raw" style={{ offsetPath: `path("${into}")` }}>
+                    <text textAnchor="middle" y={font * 0.33} fontSize={font} transform={`rotate(${[-7, 5, -4, 8, -6, 4][i]})`}>{raw}</text>
+                  </g>
+                  <g className="word-clean" style={{ offsetPath: `path("${out}")` }}>
+                    <rect x={-pill / 2} y={-tall / 2} width={pill} height={tall} rx={tall / 2} />
+                    <text textAnchor="middle" y={font * 0.33} fontSize={font}>{clean}</text>
+                  </g>
+                </g>
+              ))}
             </g>
-          ))}
-        </g>
+          )
+        })}
       </svg>
-    </svg>
+      <div className="spool" style={{ width: `${(loom / w) * 100}%` }}>
+        <Silk cover className="absolute inset-0 size-full" />
+      </div>
+    </div>
   )
 }
 

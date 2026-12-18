@@ -373,7 +373,7 @@
   height: 6.5rem;
   margin-top: 1.75rem;
   padding-inline: 1rem;
-  border-radius: 10px;
+  border-radius: 22px;
   background: var(--color-sheet);
   box-shadow: var(--shadow-tag);
   transform-origin: 50% -1.75rem;
@@ -419,7 +419,7 @@
 .badges li {
   display: grid;
   place-items: center;
-  border-radius: 10px;
+  border-radius: 16px;
   background: var(--color-sheet);
 }
 
@@ -432,35 +432,41 @@
 .strand {
   fill: none;
   stroke: var(--c);
-  stroke-width: 3;
-  opacity: 0.75;
+  stroke-width: 2;
+  opacity: 0.45;
 }
 .strand.is-clean {
-  stroke-width: 6;
+  stroke-width: 4;
   opacity: 1;
 }
-.chip-raw,
-.chip-clean {
+.word-raw,
+.word-clean {
   offset-rotate: 0deg;
+  offset-distance: calc(18% + var(--at) * 78%);
   font-family: var(--font-doc);
 }
-.chip-raw {
-  offset-distance: calc(26% + var(--n) * 42% + var(--i) * 2%);
+/* Loose words: a dark edge cuts the thread behind them, so no box is needed. */
+.word-raw text {
+  fill: var(--color-field-text);
+  stroke: var(--color-ink);
+  stroke-width: 12;
+  stroke-linejoin: round;
+  paint-order: stroke;
 }
-.chip-clean {
-  offset-distance: calc(26% + var(--n) * 42% + var(--i) * 2%);
-}
-.chip-raw rect {
-  fill: var(--color-ink-2);
-}
-.chip-raw text {
-  fill: var(--color-paper);
-}
-.chip-clean rect {
+.word-clean rect {
   fill: var(--c);
 }
-.chip-clean text {
+.word-clean text {
   fill: var(--color-ink);
+}
+.spool {
+  position: absolute;
+  inset-block: -4%;
+  left: 50%;
+  translate: -50% 0;
+  border-radius: 999px;
+  overflow: clip;
+  background: var(--color-madder);
 }
 
 /* The system: everything flows inside one wall */
@@ -512,7 +518,7 @@
   flex-direction: column;
   min-width: 0;
   padding: 1.75rem;
-  border-radius: 10px;
+  border-radius: 28px;
   overflow: clip;
 }
 .panel-art {
@@ -849,17 +855,11 @@ html[data-motion='on'] {
   .tags:not([data-seen]) li {
     transform: translateY(-5rem);
   }
-  .chip-raw {
-    animation: ride 9s linear calc((var(--i) * -1.9s) - (var(--n) * 4.5s)) infinite;
+  .word-raw {
+    animation: ride 11s linear calc(var(--at) * -11s) infinite, sink 11s linear calc(var(--at) * -11s) infinite;
   }
-  .chip-clean {
-    animation: ride 9s linear calc((var(--i) * -1.9s) - (var(--n) * 4.5s)) infinite;
-  }
-  .languages li {
-    animation: dye 5.6s ease-in-out calc(var(--i) * 0.8s) infinite;
-  }
-  .loom-cloth {
-    animation: weave 2.4s linear infinite;
+  .word-clean {
+    animation: ride 11s linear calc(var(--at) * -11s) infinite;
   }
   .wall {
     animation: march-wall 1.6s linear infinite;
@@ -966,9 +966,14 @@ html[data-motion='on'] {
     offset-distance: 100%;
   }
 }
-@keyframes weave {
-  to {
-    transform: translateY(120px);
+@keyframes sink {
+  0%,
+  80% {
+    opacity: 1;
+  }
+  90%,
+  100% {
+    opacity: 0;
   }
 }
 @keyframes march-wall {
