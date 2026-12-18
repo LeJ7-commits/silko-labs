@@ -10,15 +10,15 @@ const URGENT = 80
 function Checker() {
   return (
     <svg viewBox="0 0 300 220" className="pilot-art checker" aria-hidden="true">
-      <rect x="60" y="8" width="180" height="204" rx="4" fill="var(--color-sheet)" />
+      <rect x="60" y="8" width="180" height="204" rx="26" fill="var(--color-sheet)" />
       {[40, 70, 100, 130].map((y, i) => (
         <g key={y} style={{ '--i': i } as CSSProperties}>
-          <rect x="112" y={y - 5} width={[100, 76, 92, 60][i]} height="9" fill="var(--color-rule)" />
+          <rect x="112" y={y - 5} width={[100, 76, 92, 60][i]} height="9" rx="4.5" fill="var(--color-rule)" />
           <path className="tick" d={`M80 ${y}l7 7 13-15`} pathLength={1} />
         </g>
       ))}
       <g className="missing">
-        <rect x="78" y="156" width="144" height="38" rx="3" fill="none" stroke="var(--color-madder)" strokeWidth="3" strokeDasharray="8 6" />
+        <rect x="78" y="156" width="144" height="38" rx="19" fill="none" stroke="var(--color-madder)" strokeWidth="3" strokeDasharray="8 6" />
         <text x="150" y="181" textAnchor="middle" fill="var(--color-madder)" fontSize="17" fontWeight="700">No signature</text>
       </g>
     </svg>
@@ -33,9 +33,9 @@ function Triage() {
         const urgent = risk > URGENT
         return (
           <g key={risk} style={{ '--y0': `${i * 37}px`, '--y1': `${order.indexOf(risk) * 37}px`, '--i': i } as CSSProperties}>
-            <rect width="300" height="31" rx="4" fill="var(--color-ink-2)" />
-            <rect width={risk * 3} height="31" rx="4" fill={urgent ? 'var(--color-saffron)' : 'var(--color-muted)'} />
-            <text x="12" y="21" fontSize="15" fontWeight="700" fill={urgent ? 'var(--color-ink)' : 'var(--color-paper)'}>{urgent ? 'Urgent' : 'Can wait'}</text>
+            <rect width="300" height="31" rx="15.5" fill="var(--color-ink-2)" />
+            <rect width={risk * 3} height="31" rx="15.5" fill={urgent ? 'var(--color-saffron)' : 'var(--color-muted)'} />
+            <text x="16" y="21" fontSize="15" fontWeight="700" fill={urgent ? 'var(--color-ink)' : 'var(--color-paper)'}>{urgent ? 'Urgent' : 'Can wait'}</text>
           </g>
         )
       })}
@@ -50,7 +50,7 @@ function Tracker() {
       {rows.map((y, i) => (
         <g key={y} className={i % 2 ? '' : 'is-changed'} style={{ '--i': i } as CSSProperties}>
           <path d={`M78 110C150 110 130 ${y} 206 ${y}`} pathLength={1} />
-          <rect x="206" y={y - 16} width="76" height="32" rx="3" />
+          <rect x="206" y={y - 16} width="76" height="32" rx="16" />
         </g>
       ))}
       <circle cx="46" cy="110" r="34" fill="var(--color-ink)" />
@@ -78,7 +78,7 @@ const PILOTS: { name: string; text: ReactNode; art: ReactNode; tone: string }[] 
 export function Pilots() {
   const [open, setOpen] = useState(0)
   const ref = useRef<HTMLDivElement>(null)
-  const { stop } = useShow(ref, 2000, () => setOpen((n) => (n + 1) % PILOTS.length))
+  const { stop } = useShow(ref, 4200, () => setOpen((n) => (n + 1) % PILOTS.length))
   const choose = (i: number) => {
     stop()
     setOpen(i)

@@ -46,6 +46,7 @@
   --text-title--line-height: 1.2;
   --text-title--letter-spacing: -0.015em;
 
+  --ease-soft: cubic-bezier(0.45, 0, 0.15, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -517,8 +518,8 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: 1.75rem;
-  border-radius: 28px;
+  padding: clamp(4.5rem, 7vw, 6.5rem) 1.75rem 2rem;
+  border-radius: 14rem 14rem 2.25rem 2.25rem;
   overflow: clip;
 }
 .panel-art {
@@ -557,14 +558,14 @@
     gap: 1rem;
   }
   .pilot-art {
-    transform: scale(0.82);
-    transition: transform 700ms var(--ease-out);
+    transform: scale(0.88);
+    transition: transform 1400ms var(--ease-soft);
   }
   .is-open .pilot-art {
     transform: none;
   }
   .panel.is-open {
-    translate: 0 -1rem;
+    translate: 0 -0.75rem;
   }
   .panel:not(.is-open) {
     cursor: pointer;
@@ -582,12 +583,14 @@
 .tick {
   fill: none;
   stroke: var(--color-teal);
-  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 5;
   stroke-dasharray: 1;
 }
 .triage g {
   transform: translateY(var(--y1));
-  transition: transform 900ms var(--ease-out) calc(var(--i) * 70ms);
+  transition: transform 1400ms var(--ease-soft) calc(var(--i) * 90ms);
 }
 @media (min-width: 64rem) {
   .panel:not(.is-open) .triage g {
@@ -879,7 +882,7 @@ html[data-motion='on'] {
   }
 
   .panel {
-    transition: transform 900ms var(--ease-out), translate 600ms var(--ease-out);
+    transition: transform 1500ms var(--ease-out), translate 1400ms var(--ease-soft);
   }
   .panel:nth-child(2) {
     transition-delay: 120ms;
@@ -888,7 +891,7 @@ html[data-motion='on'] {
     transition-delay: 240ms;
   }
   .panels:not([data-seen]) .panel {
-    transform: translateY(40vh);
+    transform: translateY(8rem);
   }
   .is-open .missing rect {
     animation: march 900ms linear infinite;

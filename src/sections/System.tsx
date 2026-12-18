@@ -123,7 +123,7 @@ function Diagram({ plan, tall = false, className }: { plan: Plan; tall?: boolean
             <path d="M70-7H84M79-12L84-7 79-2" fill="none" stroke="var(--color-hit)" strokeWidth={2} />
             <text y={clean.h * 0.28}>Alisher</text>
             <text x={94} y={clean.h * 0.28} fontFamily="var(--font-sans)" fontSize={19} fontWeight={600} fill="var(--color-hit)">hidden</text>
-            <rect className="mask" x={-4} y={clean.h * 0.28 - 22} width={84} height={29} fill="var(--color-hit)" />
+            <rect className="mask" x={-4} y={clean.h * 0.28 - 22} width={84} height={29} rx={14.5} fill="var(--color-hit)" />
           </g>
         </g>
 

@@ -10,3 +10,4 @@ Teal, navy, the mark and Manrope come from the company deck. Tokens live in `src
 - **Motion:** every section moves by itself while it is on screen, and hands over when the visitor touches it (`useShow`). Cloth hems wave between sections.
 - **Stop:** `<html data-motion>` is the one switch. The round button and the system setting both set it. Without it, or without JavaScript, the page is in its finished state.
 - **Diagrams:** the loom and the system diagram flow all the time. They rest off screen and go faster under the pointer. Things that play by themselves wait while the visitor points at them.
+- **Shape:** round before square. Pills, arches (from Samarkand portals) and waves. Only the paper sheets and the logo have square corners.
