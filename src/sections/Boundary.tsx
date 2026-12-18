@@ -1,8 +1,8 @@
 const STAGES = [
-  { name: 'Your documents', text: 'Contracts, letters, scans and records stay in your systems.' },
-  { name: 'Clean and redact', text: 'Both alphabets become one. Names and phone numbers are masked.' },
-  { name: 'Tuned open model', text: 'A small model handles routine work, a larger one the hard cases.' },
-  { name: 'Answer with source', text: 'Every answer links to the passage behind it.' },
+  { name: 'Your documents', text: 'Contracts, letters and scans.' },
+  { name: 'Clean and redact', text: 'One spelling. Names and phone numbers masked.' },
+  { name: 'Tuned open model', text: 'Small for routine work, larger for hard cases.' },
+  { name: 'Answer with source', text: 'A link to the passage behind it.' },
 ]
 
 export function Boundary() {
@@ -12,7 +12,7 @@ export function Boundary() {
         <div className="grid gap-x-12 gap-y-5 lg:grid-cols-12">
           <h2 className="text-section lg:col-span-7">It runs on your servers, or in Uzbekistan</h2>
           <p className="max-w-[46ch] self-end text-field-text lg:col-span-5">
-            Biometric data has to stay in the country. We design for that from the start, and test each release on Uzbek questions and your own examples before it goes live.
+            Biometric data has to stay in the country. Every release is tested on your own examples before it goes live.
           </p>
         </div>
 

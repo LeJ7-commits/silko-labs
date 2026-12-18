@@ -13,7 +13,7 @@ export function Close() {
           <a className="btn mt-8" href={PILOT_MAILTO}>Discuss a pilot</a>
           <ul className="mt-12 max-w-xl">
             {FOUNDERS.map((founder) => (
-              <li key={founder.email} className="flex flex-wrap items-baseline justify-between gap-x-6 border-t border-field-text/30 py-3">
+              <li key={founder.email} className="flex flex-col items-baseline justify-between gap-x-6 border-t sm:flex-row border-field-text/30 py-3">
                 <span className="font-bold">{founder.name}</span>
                 <a className="link inline-block py-1 text-field-text" href={`mailto:${founder.email}`}>{founder.email}</a>
               </li>

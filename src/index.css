@@ -134,6 +134,10 @@
     text-decoration-color: currentColor;
   }
 
+  input[type='search']::-webkit-search-cancel-button {
+    appearance: none;
+  }
+
   /* The word a search found. The tint wipes in when the query changes. */
   .hit {
     color: inherit;
@@ -167,7 +171,7 @@
   }
   .return {
     border-left: 2px dashed var(--color-field-text);
-    padding-left: 2rem;
+    padding: 0.3rem 0 0.3rem 2rem;
     font-weight: 600;
   }
   @media (min-width: 64rem) {
@@ -184,7 +188,7 @@
       border: 2px dashed var(--color-field-text);
       border-top: 0;
       border-radius: 0 0 28px 28px;
-      padding: 0 1.5rem 1rem;
+      padding: 0.35rem 1.5rem 1rem;
       text-align: center;
     }
   }
@@ -219,5 +223,16 @@
 @keyframes join {
   from {
     translate: var(--from);
+  }
+}
+
+/* On a tall desktop the sample text grows, so the hero fills its screen.
+   Unlayered, so it wins over the utilities on the same elements. */
+@media (min-width: 80rem) and (min-height: 54rem) {
+  .hero {
+    padding-block: 4.5rem 5rem;
+  }
+  .sample {
+    font-size: 1.375rem;
   }
 }

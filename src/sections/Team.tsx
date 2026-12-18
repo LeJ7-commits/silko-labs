@@ -19,7 +19,7 @@ export function Team() {
         <figcaption className="mt-3 text-sm text-muted">From left: Azis, Jay and Kamila.</figcaption>
         </figure>
         <div className="lg:col-span-5">
-          <h2 className="text-section">Three Lund graduates from payments, fraud and data</h2>
+          <h2 className="text-section">Lund graduates from payments, fraud and data</h2>
           <dl className="mt-8">
             {FOUNDERS.map((founder) => (
               <div key={founder.email} className="border-t border-rule py-4">

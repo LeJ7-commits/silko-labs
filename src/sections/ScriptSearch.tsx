@@ -87,14 +87,15 @@ export function ScriptSearch() {
         {results.map((doc) => (
           <article key={doc.name} className="border-rule px-5 py-5 not-first:border-t md:px-7 md:py-6 md:not-first:border-t-0 md:not-first:border-l">
             <h2 className="text-sm font-bold">
-              {doc.name} <span className="font-medium text-muted">{doc.script}</span>
+              {doc.name} <span className="font-normal text-muted">{doc.script}</span>
             </h2>
-            <p lang={doc.lang} className="mt-2 font-doc text-lg leading-relaxed">{highlight(doc.text, doc.hits, query)}</p>
+            <p lang={doc.lang} className="sample mt-2 font-doc text-lg leading-relaxed">{highlight(doc.text, doc.hits, query)}</p>
           </article>
         ))}
       </div>
 
-      <p role="status" className="border-t border-rule px-5 py-4 font-semibold md:px-7">
+      <div className="flex flex-wrap justify-between gap-x-8 gap-y-1 border-t border-rule px-5 py-4 md:px-7">
+      <p role="status" className="font-semibold">
         {query.trim() === '' ? (
           'Type a word in either alphabet.'
         ) : found === 0 ? (
@@ -102,10 +103,12 @@ export function ScriptSearch() {
         ) : (
           <>
             Found {found} {found === 1 ? 'time' : 'times'} across both alphabets.{' '}
-            <span className="font-medium text-muted">An exact text search finds {exact}.</span>
+            <span className="font-normal text-muted">An exact text search finds {exact}.</span>
           </>
         )}
       </p>
+      <p className="text-sm leading-[1.7rem] text-muted">Sample documents. This demo matches spelling only.</p>
+      </div>
     </div>
   )
 }

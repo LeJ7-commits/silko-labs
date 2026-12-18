@@ -6,6 +6,7 @@ const CORRECT = '12 500 000'
 const WRONG = '12 600 000'
 
 function verdict(corrected: string): { ok: boolean; text: string } {
+  if (/\p{L}/u.test(corrected)) return { ok: false, text: 'Stopped. The repaired line still has a letter in it.' }
   const before = digits(SCANNED)
   const after = digits(corrected)
   if (before === after) return { ok: true, text: 'Passed. Every digit matches the scan.' }

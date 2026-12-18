@@ -44,6 +44,12 @@ for (const [width, height] of [[1440, 900], [1280, 800], [768, 1024], [375, 812]
   console.log(width, 'height', total, 'shots', n)
   await page.close()
 }
+// The share image is the first screen at card size: copy it to public/og.png when the hero changes.
+const card = await browser.newPage()
+await card.setViewport({ width: 1200, height: 630 })
+await card.goto(url, { waitUntil: 'networkidle0' })
+await new Promise((r) => setTimeout(r, 700))
+await card.screenshot({ path: `${out}/og.png` })
 await browser.close()
 await server.close()
 console.log(problems.length ? problems.join('\n') : 'no console errors, no horizontal overflow')
