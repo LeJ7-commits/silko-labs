@@ -29,7 +29,7 @@ export const FOUNDERS = [
     role: 'Data engineer at Viaplay',
     bio: 'Builds data platforms and AI agents. Ran the data for six markets at Boston Scientific. AWS and Databricks certified.',
     // From the profile page below: the first two at Boston Scientific, the third at Viaplay.
-    figures: [['97%', 'fewer critical data errors'], ['~90%', 'faster reports'], ['94%', 'faster daily query']],
+    figures: [['97%', 'fewer critical data errors, Boston Scientific'], ['~90%', 'faster reports, Boston Scientific'], ['94%', 'faster daily query, Viaplay']],
     proof: 'https://lej7-commits.github.io/profile/',
     logos: [VIAPLAY, BOSTON],
     face: [48.1, 39.2],

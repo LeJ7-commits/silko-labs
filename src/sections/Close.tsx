@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import { Fragment, type CSSProperties } from 'react'
 import { FOUNDERS, LANGUAGES, pilotMail } from '../lib/contact.ts'
 import { Hem, Title } from '../Moving.tsx'
 import { Mark } from '../Mark.tsx'
@@ -14,7 +14,7 @@ export function Close() {
           <p className="mt-10 text-xl font-semibold">Write in your language.</p>
           <ul className="languages mt-3 max-w-[34rem] text-title font-bold">
             {LANGUAGES.map(([code, name], i) => (
-              <li key={code} lang={code} style={{ '--i': i } as CSSProperties}>{name}</li>
+              <Fragment key={code}><li lang={code} style={{ '--i': i } as CSSProperties}>{name}</li>{' '}</Fragment>
             ))}
           </ul>
           <a className="btn mt-8" href={pilotMail()}>Email us</a>
