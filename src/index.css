@@ -23,6 +23,7 @@
   --color-teal-bright: oklch(61.5% 0.102 214);
   --color-hit: oklch(87% 0.072 208);
   --color-saffron: oklch(80% 0.148 76);
+  --color-madder-light: oklch(72% 0.13 26);
   --color-madder: oklch(48% 0.165 24);
 
   --text-poster: clamp(3.9rem, 1.6rem + 9.4vw, 10.5rem);
@@ -325,244 +326,100 @@
   background: repeating-radial-gradient(circle, var(--color-saffron) 0 9%, var(--color-madder) 9% 17%, var(--color-paper) 17% 20%, var(--color-ink) 20% 25%, var(--color-teal-bright) 25% 36%);
 }
 
-/* One letter, four steps */
-.journey {
-  height: 460vh;
-}
-.journey-pin {
-  position: sticky;
-  top: 0;
+/* Employer logos */
+.logo-belt {
   display: flex;
-  flex-direction: column;
-  height: 100vh;
-  height: 100svh;
-  padding-block: clamp(1.5rem, 4vh, 3rem);
-  overflow: clip;
+  width: max-content;
 }
-.scene {
-  position: relative;
+.logo-row {
+  display: flex;
+  flex: none;
+  gap: 1rem;
+  padding-right: 1rem;
+}
+.logo-row li,
+.badges li {
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: white;
+}
+.logo-row li {
+  width: 14.5rem;
+  height: 7rem;
+}
+html:not([data-motion='on']) .logo-belt {
+  width: auto;
+  padding-inline: 1.25rem;
+}
+html:not([data-motion='on']) .logo-row {
   flex: 1;
-  min-height: 0;
-  perspective: 1400px;
+  flex-wrap: wrap;
+  justify-content: center;
 }
-.letter {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: min(40rem, 84vw);
-  padding: clamp(1.4rem, 3vw, 2.6rem);
-  background: var(--color-sheet);
-  color: var(--color-ink);
-  font-family: var(--font-doc);
-  font-size: clamp(1.2rem, 2.1vw, 2.15rem);
-  line-height: 1.5;
-  transform: translate(-50%, -50%) rotate(-3deg);
-  transition: transform 900ms var(--ease-out);
+html:not([data-motion='on']) .logo-row[aria-hidden] {
+  display: none;
+}
+
+/* The loom: tangled threads in, straight threads out */
+.loom {
+  width: 100%;
+  height: auto;
   overflow: clip;
 }
-.letter p + p {
-  margin-top: 0.6em;
-}
-.letter-raw {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  padding: inherit;
-  background: inherit;
-  transition: clip-path 1100ms var(--ease-out);
-  clip-path: inset(0);
-}
-.beam {
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: 2;
-  height: 22%;
-  background: linear-gradient(transparent, var(--color-hit));
-  mix-blend-mode: multiply;
-  transition: opacity 300ms;
-}
-.redact {
-  font-weight: 400;
-  background: linear-gradient(var(--color-ink), var(--color-ink)) left / 0% 100% no-repeat;
-  transition: background-size 600ms var(--ease-out) 700ms, color 200ms 1000ms;
-}
-.source {
-  font-weight: 400;
-  background: linear-gradient(var(--color-saffron), var(--color-saffron)) left / 0% 100% no-repeat;
-  transition: background-size 600ms var(--ease-out);
-}
-@media (min-width: 64rem) {
-  .journey[data-step='0'] .letter {
-    transform: translate(-50%, -50%) rotate(-4deg) scale(1.35);
-  }
-  .journey[data-step='1'] .letter {
-    transform: translate(-50%, -50%) scale(1.35);
-  }
-}
-.journey:not([data-step='0']) .letter-raw {
-  clip-path: inset(100% 0 0 0);
-}
-.journey:not([data-step='0']) .beam {
-  opacity: 0;
-}
-.journey:not([data-step='0']) .redact {
-  background-size: 100% 100%;
-  color: var(--color-ink);
-}
-.journey[data-step='3'] .source {
-  background-size: 100% 100%;
-}
-.strands {
-  position: absolute;
-  top: 50%;
-  left: 51%;
-  width: 13%;
-  height: 17rem;
-  translate: 0 -50%;
-  overflow: visible;
-}
-.strands path {
+.strand {
   fill: none;
+  stroke: var(--c);
+  stroke-width: 3;
+  opacity: 0.75;
+}
+.strand.is-clean {
+  stroke-width: 6;
+  opacity: 1;
+}
+.chip-raw,
+.chip-clean {
+  offset-rotate: 0deg;
+  font-family: var(--font-doc);
+}
+.chip-raw {
+  offset-distance: calc(38% + var(--n) * 100%);
+}
+.chip-clean {
+  offset-distance: calc(48% + var(--n) * 100%);
+}
+.chip-raw rect {
+  fill: var(--color-ink-2);
+}
+.chip-raw text {
+  fill: var(--color-paper);
+}
+.chip-clean rect {
+  fill: var(--c);
+}
+.chip-clean text {
+  fill: var(--color-ink);
+}
+
+/* The system: everything flows inside one wall */
+.wall {
+  fill: var(--color-field-deep);
   stroke: var(--color-saffron);
   stroke-width: 3;
-  vector-effect: non-scaling-stroke;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  transition: stroke-dashoffset 900ms var(--ease-out);
+  stroke-dasharray: 14 10;
 }
-.strands g:nth-child(even) path {
+.pipe {
+  fill: none;
   stroke: var(--color-teal-bright);
+  stroke-width: 5;
 }
-.weaver {
-  position: absolute;
-  top: 50%;
-  left: 78%;
-  width: min(24rem, 50vh);
-  aspect-ratio: 1;
-  opacity: 0;
-  transform: translate(-50%, -50%) scale(0.5) rotate(-25deg);
-  transition: transform 900ms var(--ease-out), opacity 400ms;
+.pipe.is-back {
+  stroke-width: 3;
+  stroke-dasharray: 8 8;
 }
-.reply {
-  position: absolute;
-  top: 50%;
-  left: 78%;
-  width: min(25rem, 84vw);
-  padding: 2rem 2.2rem;
-  border-radius: 28px 28px 28px 4px;
-  background: var(--color-saffron);
-  color: var(--color-ink);
-  opacity: 0;
-  transform: translate(-50%, -50%) scale(0.6);
-  transition: transform 700ms var(--ease-out), opacity 300ms;
-}
-.reply-q {
-  font-family: var(--font-doc);
-  font-size: 1.35rem;
-}
-.reply-a {
-  font-family: var(--font-doc);
-  font-size: clamp(3.5rem, 7vw, 5.5rem);
-  line-height: 1.1;
-}
-.reply-gloss {
-  font-weight: 600;
-}
-.journey[data-step='2'] .letter,
-.journey[data-step='3'] .letter {
-  transform: translate(-96%, -50%) rotateY(12deg) scale(0.92);
-}
-.journey[data-step='2'] .strands path,
-.journey[data-step='3'] .strands path {
-  stroke-dashoffset: 0;
-}
-.journey[data-step='2'] .weaver {
-  opacity: 1;
-  transform: translate(-50%, -50%);
-}
-.journey[data-step='3'] .reply {
-  opacity: 1;
-  transform: translate(-50%, -50%);
-}
-.steps {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1.5rem;
-}
-.steps li {
-  opacity: 0.6;
-  transition: opacity 300ms;
-}
-.steps li.is-now {
-  opacity: 1;
-}
-.steps button {
-  min-height: 2.75rem;
-  font-size: var(--text-title);
-  font-weight: 700;
-}
-.steps .is-now button {
-  color: var(--color-saffron);
-}
-.steps button:hover {
-  color: var(--color-saffron);
-}
-.journey-bar {
-  position: absolute;
-  inset: auto 0 0;
-  height: 8px;
-  background: var(--color-saffron);
-  transform: scaleX(var(--progress, 0));
-  transform-origin: left;
-}
-@media (max-width: 63.99rem) {
-  .letter {
-    top: 32%;
-  }
-  .journey[data-step='2'] .letter,
-  .journey[data-step='3'] .letter {
-    transform: translate(-50%, -62%) scale(0.86);
-  }
-  .strands {
-    top: 56%;
-    left: 50%;
-    width: 13rem;
-    height: 8rem;
-    rotate: 90deg;
-    translate: -50% -50%;
-  }
-  .weaver,
-  .reply {
-    top: 76%;
-    left: 50%;
-  }
-  .weaver {
-    width: min(12rem, 27vh);
-  }
-  .reply {
-    padding: 1.1rem 1.6rem;
-  }
-  .reply-a {
-    font-size: 3rem;
-  }
-  .steps {
-    grid-template-columns: repeat(4, auto);
-    justify-content: space-between;
-    position: relative;
-    gap: 0.5rem;
-    padding-bottom: 4rem;
-  }
-  .steps p {
-    position: absolute;
-    left: 1.25rem;
-    right: 1.25rem;
-    bottom: 0.4rem;
-    min-height: 3.2rem;
-    visibility: hidden;
-  }
-  .steps .is-now p {
-    visibility: visible;
-  }
+.parcel {
+  offset-rotate: 0deg;
+  offset-distance: calc(var(--at) * 100%);
 }
 
 /* Pilot panels */
@@ -654,6 +511,33 @@
 }
 
 /* Founders */
+.people > li {
+  padding: 1.25rem 0 1.25rem 1.5rem;
+  border-left: 6px solid color-mix(in oklab, var(--color-paper) 30%, transparent);
+  transition: border-color 300ms;
+}
+.people > li.is-now {
+  border-color: var(--color-saffron);
+}
+.people > li + li {
+  margin-top: 1.25rem;
+}
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.9rem;
+}
+.badges li {
+  width: 8.2rem;
+  height: 3.9rem;
+}
+.badges img {
+  max-width: 72%;
+  max-height: 2.5rem;
+  width: auto;
+  object-fit: contain;
+}
 .face {
   position: absolute;
   width: 29%;
@@ -697,9 +581,6 @@ html[data-motion='on'] {
   .panel.is-open .is-changed rect {
     animation: alarm 500ms var(--ease-out) calc(var(--i) * 120ms + 500ms) backwards;
   }
-  .beam {
-    animation: scan 2.6s var(--ease-out) infinite alternate;
-  }
 }
 html[data-motion='off'] *,
 html[data-motion='off'] *::before,
@@ -729,14 +610,6 @@ html[data-motion='off'] *::after {
     fill: var(--color-sheet);
   }
 }
-@keyframes scan {
-  from {
-    transform: translateY(-100%);
-  }
-  to {
-    transform: translateY(455%);
-  }
-}
 @keyframes slide {
   to {
     transform: translateX(-50%);
@@ -747,9 +620,6 @@ html[data-motion='off'] *::after {
 .scene-section {
   position: relative;
   overflow-x: clip;
-}
-.journey {
-  position: relative;
 }
 .hem {
   position: absolute;
@@ -800,20 +670,6 @@ html[data-motion='off'] *::after {
   background: var(--color-saffron);
   color: var(--color-ink);
 }
-.strands .bead {
-  stroke: var(--color-paper);
-  stroke-width: 6;
-  stroke-linecap: round;
-  stroke-dasharray: 0.001 2;
-  stroke-dashoffset: 0;
-  opacity: 0;
-}
-@media (max-width: 63.99rem) {
-  .steps p {
-    right: 4.5rem;
-  }
-}
-
 html[data-motion='on'] {
   .hem {
     animation: wave 9s linear infinite;
@@ -859,16 +715,33 @@ html[data-motion='on'] {
     animation: breathe 1.6s ease-in-out infinite alternate;
   }
 
-  .journey[data-step='2'] .bead,
-  .journey[data-step='3'] .bead {
-    opacity: 1;
-    animation: bead 1.6s linear infinite;
+  .logo-belt {
+    animation: slide 32s linear infinite;
   }
-  .journey[data-step='2'] .weaver {
-    animation: bob 2.6s ease-in-out 900ms infinite alternate;
+  .chip-raw {
+    animation: ride 9s linear calc((var(--i) * -1.9s) - (var(--n) * 4.5s)) infinite;
   }
-  .journey[data-step='3'] .reply {
-    animation: bob 3s ease-in-out 900ms infinite alternate;
+  .chip-clean {
+    animation: ride 9s linear calc((var(--i) * -1.9s) - (var(--n) * 4.5s)) infinite;
+  }
+  .loom-cloth {
+    animation: weave 2.4s linear infinite;
+  }
+  .wall {
+    animation: march-wall 1.6s linear infinite;
+  }
+  .parcel {
+    animation: ride var(--t) linear var(--d) infinite;
+  }
+  .mask {
+    transform-box: fill-box;
+    transform-origin: left;
+    animation: mask 3.2s var(--ease-out) infinite;
+  }
+  .node-out {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: arrive 1.2s ease-in-out calc(var(--i) * -0.4s) infinite;
   }
 
   .panel {
@@ -939,19 +812,6 @@ html[data-motion='on'] {
     transform: scale(1.045);
   }
 }
-@keyframes bead {
-  from {
-    stroke-dashoffset: 0;
-  }
-  to {
-    stroke-dashoffset: -1;
-  }
-}
-@keyframes bob {
-  to {
-    transform: translate(-50%, -54%) rotate(2deg);
-  }
-}
 @keyframes march {
   to {
     stroke-dashoffset: -28;
@@ -970,5 +830,43 @@ html[data-motion='on'] {
 @keyframes drift {
   to {
     background-position: 0 180px, 0 0;
+  }
+}
+@keyframes ride {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+@keyframes weave {
+  to {
+    transform: translateY(120px);
+  }
+}
+@keyframes march-wall {
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+@keyframes mask {
+  0%,
+  15% {
+    transform: scaleX(0);
+  }
+  45%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes arrive {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: scale(1.035);
   }
 }

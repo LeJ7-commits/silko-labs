@@ -79,8 +79,8 @@ export function Pilots() {
     setOpen(i)
   }
   return (
-    <section id="pilots" className="scene-section bg-paper">
-      <Hem color="paper" />
+    <section id="pilots" className="scene-section bg-paper-2">
+      <Hem color="paper-2" />
       <div className="wrap py-16 md:py-28">
         <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-4">
           <Title className="text-display max-w-[9ch]" text="Select your first pilot" />

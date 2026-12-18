@@ -5,7 +5,7 @@ import { Mark } from '../Mark.tsx'
 import { Silk } from '../Silk.tsx'
 
 const LINKS = [
-  ['Search', '#search'],
+  ['How it works', '#system'],
   ['Pilots', '#pilots'],
   ['Team', '#team'],
 ]

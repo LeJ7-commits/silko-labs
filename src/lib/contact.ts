@@ -1,9 +1,42 @@
+/** Employers of the founders. Width and height are the size on screen. */
+const logo = (name: string, file: string, width: number, height: number) => ({ name, file, width, height })
+const UZUM = logo('Uzum', 'uzum.svg', 152, 44)
+const CLICK = logo('Click', 'click.webp', 119, 48)
+const BEELINE = logo('Beeline', 'beeline.webp', 106, 60)
+const VIAPLAY = logo('Viaplay', 'viaplay.webp', 164, 40)
+const BOSTON = logo('Boston Scientific', 'boston-scientific.webp', 153, 52)
+const AGODA = logo('Agoda', 'agoda.webp', 114, 58)
+const GOJEK = logo('Gojek', 'gojek.webp', 161, 42)
+
+export const LOGOS = [UZUM, AGODA, VIAPLAY, CLICK, GOJEK, BOSTON, BEELINE]
+
 // One place to change when silkolabs.com mailboxes exist.
 // `face` is the centre of each face in founders.webp, in percent.
 export const FOUNDERS = [
-  { name: 'Azis Maarij Jamil', email: 'maarijamil@gmail.com', bio: 'Eight years in finance and fraud analytics. Worked at Agoda and Gojek.', face: [24.5, 27.8] },
-  { name: 'Jay Le', email: 'jiayangle@gmail.com', bio: 'Data engineer at Viaplay Group. Worked at Boston Scientific.', face: [48.1, 39.2] },
-  { name: 'Kamila Askarova', email: 'askarova.kamilaa@gmail.com', bio: 'Speaks Uzbek and Russian. Analysed data at Click and Beeline.', face: [75.3, 44.4] },
+  {
+    name: 'Azis Maarij Jamil',
+    email: 'maarijamil@gmail.com',
+    role: 'Finance and fraud, 8+ years',
+    bio: 'Led finance analytics at Agoda and a fraud team at Gojek.',
+    logos: [AGODA, GOJEK],
+    face: [24.5, 27.8],
+  },
+  {
+    name: 'Jay Le',
+    email: 'jiayangle@gmail.com',
+    role: 'Data engineer at Viaplay',
+    bio: 'Ran data infrastructure for six markets at Boston Scientific.',
+    logos: [VIAPLAY, BOSTON],
+    face: [48.1, 39.2],
+  },
+  {
+    name: 'Kamila Askarova',
+    email: 'askarova.kamilaa@gmail.com',
+    role: 'Senior credit risk analyst at Uzum',
+    bio: 'Analysed payments at Click, an app with 20M+ users. Native in Uzbek and Russian.',
+    logos: [UZUM, CLICK, BEELINE],
+    face: [75.3, 44.4],
+  },
 ] as const
 
 const SUBJECT = 'Pilot with Silko Labs'
